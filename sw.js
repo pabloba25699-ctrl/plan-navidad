@@ -1,0 +1,3 @@
+const CACHE_NAME = "plan-navidad-v10.1";
+self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"]))); self.skipWaiting(); });
+self.addEventListener("fetch", e => { e.respondWith(fetch(e.request).then(res => { const cp = res.clone(); caches.open(CACHE_NAME).then(c => c.put(e.request, cp)); return res; }).catch(() => caches.match(e.request))); });

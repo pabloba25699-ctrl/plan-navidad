@@ -1,0 +1,1804 @@
+<html lang="es" data-theme="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#E05E1B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Plan Navidad">
+  <title>Plan Navidad Física 3º · v10.1</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    /* ==================== DESIGN TOKENS (THINGS 3 / GOOGLE CALENDAR) ==================== */
+    :root {
+      --bg: #F4F6F8;
+      --surface: #FFFFFF;
+      --surface-2: #EEF2F6;
+      --text: #141A21;
+      --text-2: #5A6675;
+      --border: rgba(20, 26, 33, 0.11);
+      --accent: #E05E1B;
+      --accent-soft: rgba(224, 94, 27, 0.12);
+      --petrol: #1C6275;
+      --petrol-soft: rgba(28, 98, 117, 0.12);
+      --ok: #1E8E5A;
+      --warn: #C77D12;
+      --bad: #C93B3B;
+      --shadow: 0 1px 2px rgba(20, 26, 33, 0.05), 0 6px 18px rgba(20, 26, 33, 0.04);
+      --radius-lg: 14px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0E1217;
+      --surface: #161B22;
+      --surface-2: #1F2630;
+      --text: #EDF1F6;
+      --text-2: #9AA6B5;
+      --border: rgba(237, 241, 246, 0.11);
+      --accent: #F0712E;
+      --accent-soft: rgba(240, 113, 46, 0.16);
+      --petrol: #3593AD;
+      --petrol-soft: rgba(53, 147, 173, 0.16);
+      --ok: #34B379;
+      --warn: #E29B2B;
+      --bad: #E35D5D;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .tabnum { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--text-2); }
+    .tiny { font-size: 11.5px; }
+    .hidden { display: none !important; }
+
+    /* ==================== TOP HEADER ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--petrol));
+      color: #fff; font-weight: 700; font-size: 13px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .clock-pill {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 14px; cursor: pointer;
+      display: grid; place-items: center;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* ==================== MAIN CONTAINER ==================== */
+    .main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 12px 14px 128px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .sec-title { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600;
+      background: var(--surface-2); color: var(--text-2);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: transparent; }
+    .btn-petrol { background: var(--petrol); color: #fff; border-color: transparent; }
+    .btn-danger { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .textarea { min-height: 76px; resize: vertical; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .kpi {
+      background: var(--surface-2);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+    }
+    .kpi-lbl { font-size: 11px; color: var(--text-2); }
+    .kpi-val { font-size: 16px; font-weight: 700; margin-top: 2px; }
+
+    /* ==================== DATE STRIP & BLOCKS ==================== */
+    .date-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .date-strip::-webkit-scrollbar { display: none; }
+
+    .date-chip {
+      flex: 0 0 auto; min-width: 56px;
+      padding: 7px 8px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface);
+      text-align: center; cursor: pointer;
+    }
+    .date-chip.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .date-chip.exam-day { box-shadow: inset 0 -3px 0 var(--petrol); }
+
+    .block-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--petrol);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      background: var(--surface);
+      margin-bottom: 8px;
+    }
+    .block-card.done { opacity: 0.72; }
+
+    .progress-track {
+      height: 7px; border-radius: 999px;
+      background: var(--surface-2); overflow: hidden;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    /* ==================== 08:00-24:00 TIMELINE ==================== */
+    .timeline-wrap {
+      position: relative;
+      height: 52px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .tl-seg {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      border-radius: 5px;
+      opacity: 0.92;
+      display: flex;
+      align-items: center;
+      padding: 0 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .tl-labels {
+      display: flex; justify-content: space-between;
+      font-size: 10px; color: var(--text-2); margin-top: 3px;
+    }
+
+    /* ==================== FLOATING MINI TIMER ==================== */
+    .mini-timer {
+      position: fixed;
+      left: 12px; right: 12px;
+      bottom: 72px;
+      z-index: 35;
+      max-width: 836px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 13px;
+      box-shadow: var(--shadow);
+      padding: 8px 11px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .mt-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .mt-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .mt-time { font-size: 14px; font-weight: 700; }
+    .mt-sub { font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mt-btns { display: flex; gap: 5px; flex-shrink: 0; }
+
+    /* ==================== BOTTOM NAV ==================== */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--text-2);
+      border-radius: 10px; padding: 6px 4px;
+      font-size: 11px; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+
+    /* ==================== MODAL & TOAST ==================== */
+    .backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(10, 14, 20, 0.52);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 10px;
+    }
+    @media (min-width: 640px) { .backdrop { align-items: center; } }
+    .sheet {
+      width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; box-shadow: var(--shadow);
+    }
+    .grab { width: 38px; height: 4px; border-radius: 999px; background: var(--border); margin: 0 auto 10px; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .sheet-title { font-size: 15px; font-weight: 700; }
+    .field { margin-bottom: 10px; }
+    .field-lbl { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-2); margin-bottom: 4px; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 132px; transform: translateX(-50%);
+      z-index: 80; background: #141A21; color: #fff;
+      padding: 9px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow);
+      max-width: calc(100vw - 24px);
+    }
+    .toast button {
+      border: none; background: var(--accent); color: #fff;
+      border-radius: 999px; padding: 3px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">F3</div>
+      <div style="min-width:0;">
+        <div class="brand-title">Plan Navidad Física 3º</div>
+        <div class="brand-sub" id="hdrSub">v10.1 · Óptica en 18d</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="clock-pill tabnum" id="liveClockPill">14:40:30</span>
+      <button type="button" class="icon-btn" id="btnThemeToggle" title="Cambiar tema">◐</button>
+      <button type="button" class="icon-btn" id="btnSettings" title="Ajustes y PWA">⚙</button>
+    </div>
+  </header>
+
+  <main class="main" id="appRoot">
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <div class="sec-title">Lun 21 dic</div>
+                <div class="tiny muted">Gym del pueblo abierto</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm " id="btnCritToggle">Solo lo crítico</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btnLostDay">Día perdido</button>
+              </div>
+            </div>
+            <div class="date-strip" id="dateStrip"><button type="button" class="date-chip active " data-iso="2026-12-21">
+            <div class="tiny">Lun</div>
+            <div style="font-weight:700;" class="tabnum">21</div>
+          </button><button type="button" class="date-chip  " data-iso="2026-12-22">
+            <div class="tiny">Mar</div>
+            <div style="font-weight:700;" class="tabnum">22</div>
+          </button><button type="button" class="date-chip  " data-iso="2026-12-23">
+            <div class="tiny">Mié</div>
+            <div style="font-weight:700;" class="tabnum">23</div>
+          </button><button type="button" class="date-chip  " data-iso="2026-12-24">
+            <div class="tiny">Jue</div>
+            <div style="font-weight:700;" class="tabnum">24</div>
+          </button><button type="button" class="date-chip  " data-iso="2026-12-25">
+            <div class="tiny">Vie</div>
+            <div style="font-weight:700;" class="tabnum">25</div>
+          </button><button type="button" class="date-chip  " data-iso="2026-12-26">
+            <div class="tiny">Sáb</div>
+            <div style="font-weight:700;" class="tabnum">26</div>
+          </button><button type="button" class="date-chip  " data-iso="2026-12-27">
+            <div class="tiny">Dom</div>
+            <div style="font-weight:700;" class="tabnum">27</div>
+          </button><button type="button" class="date-chip  " data-iso="2026-12-28">
+            <div class="tiny">Lun</div>
+            <div style="font-weight:700;" class="tabnum">28</div>
+          </button><button type="button" class="date-chip  " data-iso="2026-12-29">
+            <div class="tiny">Mar</div>
+            <div style="font-weight:700;" class="tabnum">29</div>
+          </button><button type="button" class="date-chip  " data-iso="2026-12-30">
+            <div class="tiny">Mié</div>
+            <div style="font-weight:700;" class="tabnum">30</div>
+          </button><button type="button" class="date-chip  " data-iso="2026-12-31">
+            <div class="tiny">Jue</div>
+            <div style="font-weight:700;" class="tabnum">31</div>
+          </button><button type="button" class="date-chip  " data-iso="2027-01-01">
+            <div class="tiny">Vie</div>
+            <div style="font-weight:700;" class="tabnum">1</div>
+          </button><button type="button" class="date-chip  " data-iso="2027-01-02">
+            <div class="tiny">Sáb</div>
+            <div style="font-weight:700;" class="tabnum">2</div>
+          </button><button type="button" class="date-chip  " data-iso="2027-01-03">
+            <div class="tiny">Dom</div>
+            <div style="font-weight:700;" class="tabnum">3</div>
+          </button><button type="button" class="date-chip  " data-iso="2027-01-04">
+            <div class="tiny">Lun</div>
+            <div style="font-weight:700;" class="tabnum">4</div>
+          </button><button type="button" class="date-chip  " data-iso="2027-01-05">
+            <div class="tiny">Mar</div>
+            <div style="font-weight:700;" class="tabnum">5</div>
+          </button><button type="button" class="date-chip  " data-iso="2027-01-06">
+            <div class="tiny">Mié</div>
+            <div style="font-weight:700;" class="tabnum">6</div>
+          </button><button type="button" class="date-chip  " data-iso="2027-01-07">
+            <div class="tiny">Jue</div>
+            <div style="font-weight:700;" class="tabnum">7</div>
+          </button><button type="button" class="date-chip  exam-day" data-iso="2027-01-08">
+            <div class="tiny">Vie</div>
+            <div style="font-weight:700;" class="tabnum">8</div>
+          </button><button type="button" class="date-chip  " data-iso="2027-01-09">
+            <div class="tiny">Sáb</div>
+            <div style="font-weight:700;" class="tabnum">9</div>
+          </button><button type="button" class="date-chip  " data-iso="2027-01-10">
+            <div class="tiny">Dom</div>
+            <div style="font-weight:700;" class="tabnum">10</div>
+          </button><button type="button" class="date-chip  exam-day" data-iso="2027-01-11">
+            <div class="tiny">Lun</div>
+            <div style="font-weight:700;" class="tabnum">11</div>
+          </button><button type="button" class="date-chip  " data-iso="2027-01-12">
+            <div class="tiny">Mar</div>
+            <div style="font-weight:700;" class="tabnum">12</div>
+          </button><button type="button" class="date-chip  exam-day" data-iso="2027-01-13">
+            <div class="tiny">Mié</div>
+            <div style="font-weight:700;" class="tabnum">13</div>
+          </button><button type="button" class="date-chip  " data-iso="2027-01-14">
+            <div class="tiny">Jue</div>
+            <div style="font-weight:700;" class="tabnum">14</div>
+          </button><button type="button" class="date-chip  exam-day" data-iso="2027-01-15">
+            <div class="tiny">Vie</div>
+            <div style="font-weight:700;" class="tabnum">15</div>
+          </button><button type="button" class="date-chip  " data-iso="2027-01-16">
+            <div class="tiny">Sáb</div>
+            <div style="font-weight:700;" class="tabnum">16</div>
+          </button><button type="button" class="date-chip  " data-iso="2027-01-17">
+            <div class="tiny">Dom</div>
+            <div style="font-weight:700;" class="tabnum">17</div>
+          </button><button type="button" class="date-chip  exam-day" data-iso="2027-01-18">
+            <div class="tiny">Lun</div>
+            <div style="font-weight:700;" class="tabnum">18</div>
+          </button></div>
+          </div>
+
+          
+
+          <div class="card">
+            
+              <div class="sec-head" style="margin-bottom:6px;">
+                <span class="sec-title">Estoy estudiando</span>
+                <span class="tiny muted tabnum">Hora: <strong id="liveClockInline">14:40:30</strong></span>
+              </div>
+              <div class="grid-3" style="margin-bottom:6px;">
+                <select class="select" id="tcSubj"><option value="termo">Termo</option><option value="cuantica">Cuántica</option><option value="optica">Óptica</option><option value="metodos">Métodos III</option><option value="electro">Electro</option></select>
+                <select class="select" id="tcAct"><option value="Problemas">Problemas</option><option value="Teoría">Teoría</option><option value="Lectura / Libro">Lectura / Libro</option><option value="Formulario">Formulario</option><option value="Test">Test</option><option value="Repaso">Repaso</option></select>
+                <select class="select" id="tcRem"><option value="0">Libre</option><option value="50">50m</option><option value="90">90m</option></select>
+              </div>
+              <input class="input" id="tcNote" placeholder="¿Qué estás estudiando? (opcional, ej. Hoja 3 ej. 4)" style="margin-bottom:6px;">
+              <button type="button" class="btn btn-primary" id="tcStart" style="width:100%;">Iniciar ahora (captura hora automática)</button>
+            
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <span class="sec-title">Bloques del día</span>
+              <span class="tiny muted tabnum">Estudio 0m · Vida 0m</span>
+            </div>
+            
+            <div class="block-card " style="border-left-color:#E05E1B;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div>
+                  <span class="pill" style="background:#E05E1B22; color:#E05E1B;">Mañana · Termodinámica</span>
+                  <div class="tiny muted" style="margin-top:4px;">Problemas / Lectura</div>
+                </div>
+                <div style="display:flex; gap:5px;">
+                  <button type="button" class="btn btn-sm btn-petrol" data-start-subj="termo">Estudiar</button>
+                  <button type="button" class="btn btn-sm " data-toggle-blk="2026-12-21_m">Marcar</button>
+                </div>
+              </div>
+            </div>
+          
+            
+            <div class="block-card " style="border-left-color:#7A52C7;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div>
+                  <span class="pill" style="background:#7A52C722; color:#7A52C7;">Tarde · Óptica</span>
+                  <div class="tiny muted" style="margin-top:4px;">Problemas / Repaso</div>
+                </div>
+                <div style="display:flex; gap:5px;">
+                  <button type="button" class="btn btn-sm btn-petrol" data-start-subj="optica">Estudiar</button>
+                  <button type="button" class="btn btn-sm " data-toggle-blk="2026-12-21_a">Marcar</button>
+                </div>
+              </div>
+            </div>
+          
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <span class="sec-title">Línea temporal (08:00–24:00)</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm" id="btnAddSession">+ Estudio</button>
+                <button type="button" class="btn btn-sm btn-petrol" id="btnAddActivity">+ Vida / Gym</button>
+              </div>
+            </div>
+            
+          <div class="timeline-wrap"><div style="padding:16px;text-align:center;font-size:11px;color:var(--text-2);">Sin tramos registrados entre 08:00 y 24:00</div></div>
+          <div class="tl-labels tabnum"><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>24:00</span></div>
+        
+            <div style="margin-top:10px;">
+              
+              
+              <div class="tiny muted" style="padding:6px 0;">Aún no hay tramos guardados hoy.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <span class="sec-title">Ánimo y energía del día</span>
+              <span class="tiny muted tabnum">3/5</span>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <button type="button" class="btn btn-sm " data-mood="1" style="flex:1;">1</button><button type="button" class="btn btn-sm " data-mood="2" style="flex:1;">2</button><button type="button" class="btn btn-sm btn-primary" data-mood="3" style="flex:1;">3</button><button type="button" class="btn btn-sm " data-mood="4" style="flex:1;">4</button><button type="button" class="btn btn-sm " data-mood="5" style="flex:1;">5</button>
+            </div>
+            <input class="input" id="moodNote" value="" placeholder="Nota rápida de cómo te has encontrado...">
+          </div>
+        </main>
+
+  <div class="mini-timer hidden" id="miniTimerBar">
+    <div class="mt-left">
+      <span class="mt-dot" id="mtDot"></span>
+      <div style="min-width:0;">
+        <div class="mt-time tabnum" id="mtTime">00:00:00</div>
+        <div class="mt-sub tabnum" id="mtSub">Listo</div>
+      </div>
+    </div>
+    <div class="mt-btns">
+      <button type="button" class="btn btn-sm" id="mtSwitchBtn">Cambiar</button>
+      <button type="button" class="btn btn-sm" id="mtPauseBtn">Pausa</button>
+      <button type="button" class="btn btn-sm btn-primary" id="mtStopBtn">Dejar de estudiar</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button type="button" class="nav-btn active" data-tab="hoy"><span>Hoy</span></button>
+    <button type="button" class="nav-btn" data-tab="plan"><span>Plan</span></button>
+    <button type="button" class="nav-btn" data-tab="control"><span>Control</span></button>
+    <button type="button" class="nav-btn" data-tab="progreso"><span>Progreso</span></button>
+    <button type="button" class="nav-btn" data-tab="notas"><span>Notas</span></button>
+  </nav>
+
+  <div class="backdrop" id="modalBackdrop">
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+          <div class="grab"></div>
+          <div class="sheet-head"><span class="sheet-title">Ajustes y PWA · v10.1</span><button type="button" class="icon-btn" id="mClose">✕</button></div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <button type="button" class="btn" id="expJson">Exportar .json</button>
+            <button type="button" class="btn" id="expIcs">Exportar .ics</button>
+          </div>
+          <div class="field">
+            <span class="field-lbl">Importar copia .json</span>
+            <input type="file" accept="application/json" class="input" id="impJson">
+          </div>
+          <button type="button" class="btn btn-petrol" id="dlZip" style="width:100%;margin-bottom:8px;">Descargar paquete PWA (plan-navidad-v10.1.zip)</button>
+          <button type="button" class="btn btn-danger" id="resetAll" style="width:100%;">Borrar datos locales</button>
+        </div>
+  </div>
+
+  <div class="toast hidden" id="toastBox">
+    <span id="toastMsg"></span>
+    <button type="button" id="toastAction" class="hidden"></button>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==================== CONSTANTS & SUBJECT DATA ==================== */
+      const STORAGE_KEY = "planNavidadF3_v10_1";
+      const LEGACY_KEYS = [
+        "planNavidadF3_v10", "planNavidadF3_v9",
+        "plan_navidad_v8_1", "plan_navidad_v8", "plan_navidad_v7", "plan_navidad_v6", "planNavidadF3_v5"
+      ];
+      const PLAN_START = "2026-12-21";
+      const PLAN_END = "2027-01-18";
+      const GYM_SWITCH_DATE = "2027-01-08";
+
+      const SUBJECT_ORDER = ["termo", "cuantica", "optica", "metodos", "electro"];
+      const SUBJECT_META = {
+        termo:    { name: "Termodinámica", short: "Termo", hex: "#E05E1B", sheets: 6, priority: 9.0, exam: "2027-01-11", critical: true },
+        cuantica: { name: "Física Cuántica", short: "Cuántica", hex: "#1C6275", sheets: 5, priority: 8.0, exam: "2027-01-15", critical: true },
+        optica:   { name: "Óptica", short: "Óptica", hex: "#7A52C7", sheets: 4, priority: 7.5, exam: "2027-01-08", critical: true },
+        metodos:  { name: "Métodos Matemáticos III", short: "Métodos III", hex: "#1E8E5A", sheets: 5, priority: 6.5, exam: "2027-01-18", critical: false },
+        electro:  { name: "Electrodinámica Clásica", short: "Electro", hex: "#6B7785", sheets: 4, priority: 1.0, exam: "2027-01-13", critical: false }
+      };
+
+      const ACTIVITIES = ["Problemas", "Teoría", "Lectura / Libro", "Formulario", "Test", "Repaso"];
+      const LIFE_CATEGORIES = [
+        { id: "gym", label: "Gimnasio", hex: "#1C6275" },
+        { id: "friends", label: "Amigos", hex: "#E05E1B" },
+        { id: "family", label: "Familia", hex: "#8E5EC4" },
+        { id: "leisure", label: "Ocio", hex: "#1E8E5A" },
+        { id: "sport", label: "Deporte", hex: "#2A7AE2" },
+        { id: "other", label: "Otra", hex: "#6B7785" }
+      ];
+
+      const OFF_FULL = {
+        "2026-12-25": "Navidad (descanso total)",
+        "2027-01-01": "Año Nuevo (descanso total)",
+        "2027-01-06": "Reyes (descanso total)"
+      };
+      const OFF_AFTERNOON = {
+        "2026-12-24": "Nochebuena (tarde libre)",
+        "2026-12-31": "Nochevieja (tarde libre)",
+        "2027-01-05": "Víspera de Reyes (tarde libre)"
+      };
+
+      const memStore = new Map();
+      let state = null;
+      let activeTab = "hoy";
+      let selectedDate = getInitialDate();
+      let lostDaySnapshot = null;
+      let toastTimer = null;
+      let toastCb = null;
+      let clockTimer = null;
+
+      /* ==================== SAFE STORAGE & DATE HELPERS ==================== */
+      function readStore(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return memStore.has(key) ? memStore.get(key) : null; }
+      }
+      function writeStore(key, val) {
+        try { window.localStorage.setItem(key, val); } catch (e) { memStore.set(key, val); }
+      }
+
+      function parseISO(str) {
+        const p = String(str || "").split("-");
+        if (p.length !== 3) return new Date(2026, 11, 21);
+        return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      }
+      function toISO(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      function addDays(iso, delta) {
+        const d = parseISO(iso);
+        d.setDate(d.getDate() + delta);
+        return toISO(d);
+      }
+      function diffDays(a, b) {
+        return Math.round((parseISO(b) - parseISO(a)) / 86400000);
+      }
+      function getAllPlanDates() {
+        const out = [];
+        let cur = PLAN_START;
+        while (cur <= PLAN_END) { out.push(cur); cur = addDays(cur, 1); }
+        return out;
+      }
+      function getInitialDate() {
+        const today = toISO(new Date());
+        if (today >= PLAN_START && today <= PLAN_END) return today;
+        return PLAN_START;
+      }
+      function formatShortDate(iso) {
+        const d = parseISO(iso);
+        const days = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+        const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+        return `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+      }
+
+      function isValidTime(t) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t || "")); }
+      function timeToMin(t) { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; }
+      function minToTime(m) {
+        const norm = ((Math.round(m) % 1440) + 1440) % 1440;
+        return `${String(Math.floor(norm / 60)).padStart(2, "0")}:${String(norm % 60).padStart(2, "0")}`;
+      }
+      function calcRange(start, end) {
+        if (!isValidTime(start) || !isValidTime(end)) return { valid: false, minutes: 0, crossMidnight: false };
+        let s = timeToMin(start), e = timeToMin(end), cross = false;
+        if (e <= s) { e += 1440; cross = true; }
+        return { valid: true, minutes: Math.max(1, e - s), crossMidnight: cross };
+      }
+      function intervalsOverlap(aS, aE, bS, bE) {
+        const rA = calcRange(aS, aE), rB = calcRange(bS, bE);
+        if (!rA.valid || !rB.valid) return false;
+        const sA = timeToMin(aS), eA = sA + rA.minutes;
+        const sB = timeToMin(bS), eB = sB + rB.minutes;
+        return sA < eB && sB < eA;
+      }
+      function formatDuration(mins) {
+        const m = Math.max(0, Math.round(Number(mins) || 0));
+        const h = Math.floor(m / 60), rem = m % 60;
+        if (h === 0) return `${rem}m`;
+        if (rem === 0) return `${h}h`;
+        return `${h}h ${rem}m`;
+      }
+      function nowHHMM() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      }
+      function nowHHMMSS() {
+        const d = new Date();
+        return `${nowHHMM()}:${String(d.getSeconds()).padStart(2, "0")}`;
+      }
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function gymStatusForDate(iso) {
+        const dow = parseISO(iso).getDay(); // 0=Sun
+        if (iso >= GYM_SWITCH_DATE) {
+          return { open: true, label: "Gym abierto todos los días (ciudad)" };
+        }
+        if (dow === 0) {
+          return { open: false, label: "Gym del pueblo cerrado (domingo)" };
+        }
+        return { open: true, label: "Gym del pueblo abierto" };
+      }
+
+      /* ==================== STATE & DEFAULT PLAN ==================== */
+      function buildDefaultBlocks() {
+        const pattern = [
+          ["termo", "optica"], ["cuantica", "metodos"], ["termo", "cuantica"],
+          ["optica", "metodos"], ["termo", "electro"], ["cuantica", "termo"], ["metodos", "optica"]
+        ];
+        const blocks = {};
+        let idx = 0;
+        for (const iso of getAllPlanDates()) {
+          const pair = pattern[idx % pattern.length];
+          idx++;
+          if (OFF_FULL[iso]) {
+            blocks[iso] = { morning: null, afternoon: null };
+            continue;
+          }
+          const m = { id: `${iso}_m`, slot: "Mañana", subjectId: pair[0], focus: "Problemas / Lectura", done: false };
+          const a = OFF_AFTERNOON[iso]
+            ? null
+            : { id: `${iso}_a`, slot: "Tarde", subjectId: pair[1], focus: "Problemas / Repaso", done: false };
+          blocks[iso] = { morning: m, afternoon: a };
+        }
+        return blocks;
+      }
+
+      function buildDefaultSubjects() {
+        const subs = {};
+        for (const id of SUBJECT_ORDER) {
+          const meta = SUBJECT_META[id];
+          const sheets = [];
+          for (let i = 1; i <= meta.sheets; i++) {
+            sheets.push({ num: i, status: "pending", note: "" });
+          }
+          subs[id] = {
+            sheets,
+            formulaDone: false,
+            stuckTopics: "",
+            whereLeft: "",
+            readings: [
+              { id: `${id}_r1`, title: `Apuntes y libro base · ${meta.short}`, currentPage: 0, totalPages: 40, status: "pending" }
+            ],
+            examGrade: null,
+            examNote: ""
+          };
+        }
+        return subs;
+      }
+
+      function buildDefaultState() {
+        return {
+          version: "10.1",
+          theme: "light",
+          criticalOnly: false,
+          blocksByDate: buildDefaultBlocks(),
+          subjects: buildDefaultSubjects(),
+          sessions: [],
+          activitiesByDate: {},
+          moodByDate: {},
+          notes: { general: "", examChecklist: "DNI, calculadora científica, bolígrafos, formulario revisado." },
+          timer: {
+            running: false, startedAt: null, startClock: null, elapsedMs: 0,
+            subjectId: "termo", activity: "Problemas", note: "", reminderMin: 0, reminded: false, date: PLAN_START
+          }
+        };
+      }
+
+      function loadState() {
+        const def = buildDefaultState();
+        let raw = readStore(STORAGE_KEY);
+        if (!raw) {
+          for (const k of LEGACY_KEYS) {
+            const old = readStore(k);
+            if (old) { raw = old; break; }
+          }
+        }
+        if (!raw) return def;
+        try {
+          const parsed = JSON.parse(raw);
+          const merged = Object.assign({}, def, parsed);
+          merged.blocksByDate = Object.assign({}, def.blocksByDate, parsed.blocksByDate || {});
+          merged.activitiesByDate = Object.assign({}, parsed.activitiesByDate || {});
+          merged.moodByDate = Object.assign({}, parsed.moodByDate || {});
+          merged.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+          merged.notes = Object.assign({}, def.notes, parsed.notes || {});
+          merged.timer = Object.assign({}, def.timer, parsed.timer || {});
+          merged.subjects = {};
+          for (const id of SUBJECT_ORDER) {
+            const baseSub = def.subjects[id];
+            const incSub = (parsed.subjects && parsed.subjects[id]) || {};
+            const targetLen = SUBJECT_META[id].sheets;
+            const incSheets = Array.isArray(incSub.sheets) ? incSub.sheets.slice(0, targetLen) : baseSub.sheets;
+            while (incSheets.length < targetLen) {
+              incSheets.push({ num: incSheets.length + 1, status: "pending", note: "" });
+            }
+            merged.subjects[id] = Object.assign({}, baseSub, incSub, { sheets: incSheets });
+          }
+          return merged;
+        } catch (e) {
+          return def;
+        }
+      }
+
+      function saveState() {
+        writeStore(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      /* ==================== TIMER & AUTO-LOGGING ==================== */
+      function getTimerElapsedMs() {
+        const t = state.timer;
+        if (!t) return 0;
+        if (t.running && t.startedAt) return (t.elapsedMs || 0) + Math.max(0, Date.now() - t.startedAt);
+        return t.elapsedMs || 0;
+      }
+
+      function startTimerNow(subjectId, activity, reminderMin, note) {
+        const validSubj = SUBJECT_META[subjectId] ? subjectId : "termo";
+        const validAct = ACTIVITIES.includes(activity) ? activity : "Problemas";
+        const targetDate = (selectedDate >= PLAN_START && selectedDate <= PLAN_END) ? selectedDate : PLAN_START;
+        state.timer = {
+          running: true,
+          startedAt: Date.now(),
+          startClock: nowHHMM(),
+          elapsedMs: 0,
+          subjectId: validSubj,
+          activity: validAct,
+          note: (note || "").trim(),
+          reminderMin: Number(reminderMin) || 0,
+          reminded: false,
+          date: targetDate
+        };
+        saveState();
+        updateClockAndTimerUI();
+        renderActiveTab();
+        showToast(`Estudiando ${SUBJECT_META[validSubj].short} desde las ${state.timer.startClock}`);
+      }
+
+      function commitTimerSession() {
+        const t = state.timer;
+        const elapsed = getTimerElapsedMs();
+        if (!t.running && elapsed <= 0) return null;
+        const endClock = nowHHMM();
+        const elapsedMin = Math.max(1, Math.round(elapsed / 60000));
+        const startClock = isValidTime(t.startClock) ? t.startClock : minToTime(timeToMin(endClock) - elapsedMin);
+        const r = calcRange(startClock, endClock);
+        const minutes = r.valid ? r.minutes : elapsedMin;
+        const session = {
+          id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          date: t.date || selectedDate || PLAN_START,
+          subjectId: SUBJECT_META[t.subjectId] ? t.subjectId : "termo",
+          activity: ACTIVITIES.includes(t.activity) ? t.activity : "Problemas",
+          startTime: startClock,
+          endTime: endClock,
+          minutes,
+          note: t.note || "",
+          source: "timer"
+        };
+        state.sessions.unshift(session);
+        if (session.note && state.subjects[session.subjectId]) {
+          state.subjects[session.subjectId].whereLeft = session.note;
+        }
+        state.timer = {
+          running: false, startedAt: null, startClock: null, elapsedMs: 0,
+          subjectId: session.subjectId, activity: session.activity, note: "",
+          reminderMin: 0, reminded: false, date: session.date
+        };
+        saveState();
+        updateClockAndTimerUI();
+        return session;
+      }
+
+      function stopAndAutoSaveTimer() {
+        const saved = commitTimerSession();
+        if (!saved) return;
+        renderActiveTab();
+        showToast(
+          `Guardado: ${saved.startTime}–${saved.endTime} (${formatDuration(saved.minutes)}) · ${SUBJECT_META[saved.subjectId].short}`,
+          () => openSessionModal({ editId: saved.id })
+        );
+      }
+
+      function updateClockAndTimerUI() {
+        const nowStr = nowHHMMSS();
+        const pill = document.getElementById("liveClockPill");
+        if (pill) pill.textContent = nowStr;
+        const inline = document.getElementById("liveClockInline");
+        if (inline) inline.textContent = nowStr;
+
+        const t = state.timer;
+        const elapsed = getTimerElapsedMs();
+        const bar = document.getElementById("miniTimerBar");
+        if (!t.running && elapsed <= 0) {
+          bar.classList.add("hidden");
+          return;
+        }
+        bar.classList.remove("hidden");
+        const meta = SUBJECT_META[t.subjectId] || SUBJECT_META.termo;
+        document.getElementById("mtDot").style.background = meta.hex;
+        const h = Math.floor(elapsed / 3600000);
+        const m = Math.floor((elapsed % 3600000) / 60000);
+        const s = Math.floor((elapsed % 60000) / 1000);
+        const fmt = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        document.getElementById("mtTime").textContent = fmt;
+        const liveBig = document.getElementById("liveTimerClock");
+        if (liveBig) liveBig.textContent = fmt;
+        document.getElementById("mtSub").textContent = `${nowHHMM()} · Inicio ${t.startClock || "--:--"} · ${meta.short} (${t.activity})`;
+        document.getElementById("mtPauseBtn").textContent = t.running ? "Pausa" : "Seguir";
+
+        if (t.running && t.reminderMin > 0 && !t.reminded && elapsed >= t.reminderMin * 60000) {
+          t.reminded = true;
+          saveState();
+          showToast(`Llevas ${t.reminderMin} min — buen momento para estirar`);
+        }
+      }
+
+      /* ==================== TIMELINE & OVERLAP CHECK ==================== */
+      function getDayActivities(iso) {
+        return Array.isArray(state.activitiesByDate[iso]) ? state.activitiesByDate[iso] : [];
+      }
+      function getDaySessions(iso) {
+        return state.sessions.filter(s => s.date === iso);
+      }
+      function findOverlap(iso, startTime, endTime, ignoreId) {
+        const items = [];
+        for (const s of getDaySessions(iso)) {
+          if (s.id !== ignoreId && intervalsOverlap(startTime, endTime, s.startTime, s.endTime)) {
+            items.push(`${SUBJECT_META[s.subjectId]?.short || "Estudio"} (${s.startTime}–${s.endTime})`);
+          }
+        }
+        for (const a of getDayActivities(iso)) {
+          if (a.id !== ignoreId && intervalsOverlap(startTime, endTime, a.startTime, a.endTime)) {
+            const cat = LIFE_CATEGORIES.find(c => c.id === a.category);
+            items.push(`${cat ? cat.label : "Actividad"} (${a.startTime}–${a.endTime})`);
+          }
+        }
+        return items;
+      }
+
+      function renderTimeline(iso) {
+        const startMin = 8 * 60;
+        const span = 16 * 60; // 08:00 to 24:00
+        const segs = [];
+        for (const s of getDaySessions(iso)) {
+          const r = calcRange(s.startTime, s.endTime);
+          if (!r.valid) continue;
+          const left = Math.max(0, ((timeToMin(s.startTime) - startMin) / span) * 100);
+          const width = Math.min(100 - left, (r.minutes / span) * 100);
+          const meta = SUBJECT_META[s.subjectId] || SUBJECT_META.termo;
+          segs.push(`<div class="tl-seg" style="left:${left}%;width:${Math.max(width, 2)}%;background:${meta.hex};" title="${meta.short} ${s.startTime}-${s.endTime}">${meta.short}</div>`);
+        }
+        for (const a of getDayActivities(iso)) {
+          const r = calcRange(a.startTime, a.endTime);
+          if (!r.valid) continue;
+          const left = Math.max(0, ((timeToMin(a.startTime) - startMin) / span) * 100);
+          const width = Math.min(100 - left, (r.minutes / span) * 100);
+          const cat = LIFE_CATEGORIES.find(c => c.id === a.category) || LIFE_CATEGORIES[5];
+          segs.push(`<div class="tl-seg" style="left:${left}%;width:${Math.max(width, 2)}%;background:${cat.hex};" title="${cat.label} ${a.startTime}-${a.endTime}">${cat.label}</div>`);
+        }
+        return `
+          <div class="timeline-wrap">${segs.join("") || '<div style="padding:16px;text-align:center;font-size:11px;color:var(--text-2);">Sin tramos registrados entre 08:00 y 24:00</div>'}</div>
+          <div class="tl-labels tabnum"><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>24:00</span></div>
+        `;
+      }
+
+      /* ==================== LOST DAY RESCHEDULER ==================== */
+      function applyLostDay(iso) {
+        const dayObj = state.blocksByDate[iso];
+        if (!dayObj) return;
+        const moving = [];
+        if (dayObj.morning && !dayObj.morning.done) moving.push(dayObj.morning);
+        if (dayObj.afternoon && !dayObj.afternoon.done) moving.push(dayObj.afternoon);
+        if (!moving.length) { showToast("No hay bloques pendientes que mover"); return; }
+
+        lostDaySnapshot = JSON.parse(JSON.stringify(state.blocksByDate));
+        const dates = getAllPlanDates().filter(d => d > iso && !OFF_FULL[d]);
+        let movedCount = 0;
+
+        for (const blk of moving) {
+          let placed = false;
+          for (const cand of dates) {
+            const cObj = state.blocksByDate[cand];
+            if (!cObj) continue;
+            const slots = [];
+            if (cObj.morning === null) slots.push("morning");
+            if (cObj.afternoon === null && !OFF_AFTERNOON[cand]) slots.push("afternoon");
+            const hasSubj = (cObj.morning && cObj.morning.subjectId === blk.subjectId) || (cObj.afternoon && cObj.afternoon.subjectId === blk.subjectId);
+            if (slots.length && !hasSubj) {
+              cObj[slots[0]] = Object.assign({}, blk, { id: `${cand}_${slots[0]}_${Date.now().toString(36)}`, slot: slots[0] === "morning" ? "Mañana" : "Tarde" });
+              placed = true;
+              movedCount++;
+              break;
+            }
+          }
+          if (!placed) {
+            for (const cand of dates) {
+              const cObj = state.blocksByDate[cand];
+              if (cObj && cObj.morning === null) {
+                cObj.morning = Object.assign({}, blk, { id: `${cand}_m_${Date.now().toString(36)}`, slot: "Mañana" });
+                placed = true;
+                movedCount++;
+                break;
+              }
+            }
+          }
+        }
+        if (dayObj.morning && !dayObj.morning.done) dayObj.morning = null;
+        if (dayObj.afternoon && !dayObj.afternoon.done) dayObj.afternoon = null;
+        saveState();
+        renderActiveTab();
+        showToast(`Reajustados ${movedCount} bloque(s)`, () => {
+          if (lostDaySnapshot) {
+            state.blocksByDate = lostDaySnapshot;
+            lostDaySnapshot = null;
+            saveState();
+            renderActiveTab();
+          }
+        });
+      }
+
+      /* ==================== RENDER TABS ==================== */
+      function renderActiveTab() {
+        updateHeaderSub();
+        const root = document.getElementById("appRoot");
+        if (activeTab === "hoy") renderHoy(root);
+        else if (activeTab === "plan") renderPlan(root);
+        else if (activeTab === "control") renderControl(root);
+        else if (activeTab === "progreso") renderProgreso(root);
+        else renderNotas(root);
+      }
+
+      function updateHeaderSub() {
+        const upcoming = SUBJECT_ORDER
+          .map(id => ({ id, days: diffDays(selectedDate, SUBJECT_META[id].exam) }))
+          .filter(x => x.days >= 0)
+          .sort((a, b) => a.days - b.days);
+        document.getElementById("hdrSub").textContent = upcoming.length
+          ? `v10.1 · ${SUBJECT_META[upcoming[0].id].short} en ${upcoming[0].days}d`
+          : "v10.1 · Fin de exámenes";
+      }
+
+      function renderHoy(root) {
+        const iso = selectedDate;
+        const dayObj = state.blocksByDate[iso] || { morning: null, afternoon: null };
+        const gym = gymStatusForDate(iso);
+        const sessions = getDaySessions(iso);
+        const activities = getDayActivities(iso);
+        const studyMin = sessions.reduce((acc, s) => acc + (s.minutes || 0), 0);
+        const lifeMin = activities.reduce((acc, a) => acc + (a.minutes || 0), 0);
+        const mood = state.moodByDate[iso] || { energy: 3, note: "" };
+        const t = state.timer;
+        const timerActive = t.running || getTimerElapsedMs() > 0;
+
+        const examToday = SUBJECT_ORDER.filter(id => SUBJECT_META[id].exam === iso);
+        const examEve = SUBJECT_ORDER.filter(id => diffDays(iso, SUBJECT_META[id].exam) === 1);
+
+        const stripHtml = getAllPlanDates().map(d => {
+          const isExam = SUBJECT_ORDER.some(id => SUBJECT_META[id].exam === d);
+          return `<button type="button" class="date-chip ${d === iso ? "active" : ""} ${isExam ? "exam-day" : ""}" data-iso="${d}">
+            <div class="tiny">${formatShortDate(d).split(" ")[0]}</div>
+            <div style="font-weight:700;" class="tabnum">${parseISO(d).getDate()}</div>
+          </button>`;
+        }).join("");
+
+        const renderBlock = (blk, label) => {
+          if (!blk) {
+            const msg = OFF_FULL[iso] || (label === "Tarde" && OFF_AFTERNOON[iso]) || "Hueco libre";
+            return `<div class="block-card" style="border-left-color:var(--text-2);"><span class="tiny muted">${label}: ${esc(msg)}</span></div>`;
+          }
+          const meta = SUBJECT_META[blk.subjectId] || SUBJECT_META.termo;
+          if (state.criticalOnly && !meta.critical) {
+            return `<div class="block-card" style="border-left-color:${meta.hex}; opacity:0.55;"><span class="tiny muted">${label} · ${meta.short} (oculto por «Solo lo crítico»)</span></div>`;
+          }
+          const subState = state.subjects[blk.subjectId];
+          return `
+            <div class="block-card ${blk.done ? "done" : ""}" style="border-left-color:${meta.hex};">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div>
+                  <span class="pill" style="background:${meta.hex}22; color:${meta.hex};">${label} · ${meta.name}</span>
+                  <div class="tiny muted" style="margin-top:4px;">${esc(blk.focus)}${subState?.whereLeft ? " · Último: " + esc(subState.whereLeft) : ""}</div>
+                </div>
+                <div style="display:flex; gap:5px;">
+                  <button type="button" class="btn btn-sm btn-petrol" data-start-subj="${blk.subjectId}">Estudiar</button>
+                  <button type="button" class="btn btn-sm ${blk.done ? "btn-primary" : ""}" data-toggle-blk="${blk.id}">${blk.done ? "Hecho" : "Marcar"}</button>
+                </div>
+              </div>
+            </div>
+          `;
+        };
+
+        root.innerHTML = `
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <div class="sec-title">${formatShortDate(iso)}</div>
+                <div class="tiny muted">${esc(gym.label)}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm ${state.criticalOnly ? "btn-primary" : ""}" id="btnCritToggle">Solo lo crítico</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btnLostDay">Día perdido</button>
+              </div>
+            </div>
+            <div class="date-strip" id="dateStrip">${stripHtml}</div>
+          </div>
+
+          ${(examToday.length || examEve.length) ? `
+            <div class="card" style="border-left:4px solid var(--accent);">
+              <div class="sec-title">Modo examen · ${examToday.length ? "Hoy" : "Mañana"}</div>
+              <p class="tiny muted" style="margin:4px 0 0;">${(examToday.length ? examToday : examEve).map(id => `${SUBJECT_META[id].name} — ${esc(state.subjects[id].stuckTopics || "Revisa fórmula y dudas")}`).join(" · ")}</p>
+            </div>
+          ` : ""}
+
+          <div class="card">
+            ${timerActive ? `
+              <div class="sec-head" style="margin-bottom:4px;">
+                <span class="sec-title">Estudiando ahora · ${SUBJECT_META[t.subjectId]?.short || "Estudio"} (${t.activity})</span>
+                <span class="tiny muted tabnum">Hora: <strong id="liveClockInline">${nowHHMMSS()}</strong> · Inicio ${t.startClock || "--:--"}</span>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <span class="tabnum" id="liveTimerClock" style="font-size:24px; font-weight:800;">00:00:00</span>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-sm" id="tcSwitch">Cambiar</button>
+                  <button type="button" class="btn btn-sm" id="tcPause">${t.running ? "Pausar" : "Reanudar"}</button>
+                  <button type="button" class="btn btn-sm btn-primary" id="tcStop">Dejar de estudiar</button>
+                </div>
+              </div>
+            ` : `
+              <div class="sec-head" style="margin-bottom:6px;">
+                <span class="sec-title">Estoy estudiando</span>
+                <span class="tiny muted tabnum">Hora: <strong id="liveClockInline">${nowHHMMSS()}</strong></span>
+              </div>
+              <div class="grid-3" style="margin-bottom:6px;">
+                <select class="select" id="tcSubj">${SUBJECT_ORDER.map(id => `<option value="${id}">${SUBJECT_META[id].short}</option>`).join("")}</select>
+                <select class="select" id="tcAct">${ACTIVITIES.map(a => `<option value="${a}">${a}</option>`).join("")}</select>
+                <select class="select" id="tcRem"><option value="0">Libre</option><option value="50">50m</option><option value="90">90m</option></select>
+              </div>
+              <input class="input" id="tcNote" placeholder="¿Qué estás estudiando? (opcional, ej. Hoja 3 ej. 4)" style="margin-bottom:6px;" />
+              <button type="button" class="btn btn-primary" id="tcStart" style="width:100%;">Iniciar ahora (captura hora automática)</button>
+            `}
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <span class="sec-title">Bloques del día</span>
+              <span class="tiny muted tabnum">Estudio ${formatDuration(studyMin)} · Vida ${formatDuration(lifeMin)}</span>
+            </div>
+            ${renderBlock(dayObj.morning, "Mañana")}
+            ${renderBlock(dayObj.afternoon, "Tarde")}
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <span class="sec-title">Línea temporal (08:00–24:00)</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm" id="btnAddSession">+ Estudio</button>
+                <button type="button" class="btn btn-sm btn-petrol" id="btnAddActivity">+ Vida / Gym</button>
+              </div>
+            </div>
+            ${renderTimeline(iso)}
+            <div style="margin-top:10px;">
+              ${sessions.map(s => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); gap:8px;">
+                  <div style="min-width:0;">
+                    <span class="pill" style="background:${SUBJECT_META[s.subjectId]?.hex || "#E05E1B"}22; color:${SUBJECT_META[s.subjectId]?.hex || "#E05E1B"};">${SUBJECT_META[s.subjectId]?.short || "Estudio"}</span>
+                    <span class="tiny tabnum" style="margin-left:4px;">${s.startTime}–${s.endTime} (${formatDuration(s.minutes)}) · ${esc(s.activity)}</span>
+                    ${s.note ? `<div class="tiny muted">${esc(s.note)}</div>` : ""}
+                  </div>
+                  <button type="button" class="btn btn-sm" data-edit-session="${s.id}">Editar</button>
+                </div>
+              `).join("")}
+              ${activities.map(a => {
+                const cat = LIFE_CATEGORIES.find(c => c.id === a.category) || LIFE_CATEGORIES[5];
+                return `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); gap:8px;">
+                  <div style="min-width:0;">
+                    <span class="pill" style="background:${cat.hex}22; color:${cat.hex};">${cat.label}</span>
+                    <span class="tiny tabnum" style="margin-left:4px;">${a.startTime}–${a.endTime} (${formatDuration(a.minutes)})</span>
+                    ${a.note ? `<div class="tiny muted">${esc(a.note)}</div>` : ""}
+                  </div>
+                  <button type="button" class="btn btn-sm" data-edit-activity="${a.id}">Editar</button>
+                </div>`;
+              }).join("")}
+              ${(!sessions.length && !activities.length) ? `<div class="tiny muted" style="padding:6px 0;">Aún no hay tramos guardados hoy.</div>` : ""}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <span class="sec-title">Ánimo y energía del día</span>
+              <span class="tiny muted tabnum">${mood.energy}/5</span>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="btn btn-sm ${mood.energy === n ? "btn-primary" : ""}" data-mood="${n}" style="flex:1;">${n}</button>`).join("")}
+            </div>
+            <input class="input" id="moodNote" value="${esc(mood.note || "")}" placeholder="Nota rápida de cómo te has encontrado..." />
+          </div>
+        `;
+
+        root.querySelectorAll(".date-chip").forEach(btn => {
+          btn.onclick = () => { selectedDate = btn.dataset.iso; renderHoy(root); };
+        });
+        root.querySelector("#btnCritToggle").onclick = () => {
+          state.criticalOnly = !state.criticalOnly; saveState(); renderHoy(root);
+        };
+        root.querySelector("#btnLostDay").onclick = () => applyLostDay(iso);
+
+        const tcStart = root.querySelector("#tcStart");
+        if (tcStart) tcStart.onclick = () => startTimerNow(
+          root.querySelector("#tcSubj").value,
+          root.querySelector("#tcAct").value,
+          Number(root.querySelector("#tcRem").value) || 0,
+          root.querySelector("#tcNote").value
+        );
+        const tcSwitch = root.querySelector("#tcSwitch");
+        if (tcSwitch) tcSwitch.onclick = openSwitchModal;
+        const tcPause = root.querySelector("#tcPause");
+        if (tcPause) tcPause.onclick = () => {
+          if (t.running) { t.elapsedMs = getTimerElapsedMs(); t.running = false; t.startedAt = null; }
+          else { t.running = true; t.startedAt = Date.now(); }
+          saveState(); updateClockAndTimerUI(); renderHoy(root);
+        };
+        const tcStop = root.querySelector("#tcStop");
+        if (tcStop) tcStop.onclick = stopAndAutoSaveTimer;
+
+        root.querySelectorAll("[data-start-subj]").forEach(b => {
+          b.onclick = () => startTimerNow(b.dataset.startSubj, "Problemas", 0, "");
+        });
+        root.querySelectorAll("[data-toggle-blk]").forEach(b => {
+          b.onclick = () => {
+            const id = b.dataset.toggleBlk;
+            const dObj = state.blocksByDate[iso];
+            if (dObj.morning && dObj.morning.id === id) dObj.morning.done = !dObj.morning.done;
+            if (dObj.afternoon && dObj.afternoon.id === id) dObj.afternoon.done = !dObj.afternoon.done;
+            saveState(); renderHoy(root);
+          };
+        });
+
+        root.querySelector("#btnAddSession").onclick = () => openSessionModal({});
+        root.querySelector("#btnAddActivity").onclick = () => openActivityModal({});
+        root.querySelectorAll("[data-edit-session]").forEach(b => {
+          b.onclick = () => openSessionModal({ editId: b.dataset.editSession });
+        });
+        root.querySelectorAll("[data-edit-activity]").forEach(b => {
+          b.onclick = () => openActivityModal({ editId: b.dataset.editActivity });
+        });
+
+        root.querySelectorAll("[data-mood]").forEach(b => {
+          b.onclick = () => {
+            state.moodByDate[iso] = Object.assign({}, state.moodByDate[iso], { energy: Number(b.dataset.mood) });
+            saveState(); renderHoy(root);
+          };
+        });
+        root.querySelector("#moodNote").onchange = (e) => {
+          state.moodByDate[iso] = Object.assign({}, state.moodByDate[iso], { energy: mood.energy, note: e.target.value });
+          saveState();
+        };
+      }
+
+      function renderPlan(root) {
+        const rows = getAllPlanDates().map(iso => {
+          const dObj = state.blocksByDate[iso] || {};
+          const m = dObj.morning ? SUBJECT_META[dObj.morning.subjectId]?.short : (OFF_FULL[iso] ? "Libre" : "—");
+          const a = dObj.afternoon ? SUBJECT_META[dObj.afternoon.subjectId]?.short : (OFF_FULL[iso] || OFF_AFTERNOON[iso] ? "Libre" : "—");
+          const exam = SUBJECT_ORDER.filter(id => SUBJECT_META[id].exam === iso).map(id => `Examen ${SUBJECT_META[id].short}`).join(", ");
+          const gymTxt = iso >= GYM_SWITCH_DATE ? "Gym diario" : (parseISO(iso).getDay() === 0 ? "Gym cerr." : "Gym pueblo");
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); gap:8px; cursor:pointer;" data-jump="${iso}">
+              <div>
+                <div style="font-weight:700;" class="tabnum">${formatShortDate(iso)} ${exam ? `<span class="pill" style="background:var(--accent-soft);color:var(--accent);">${exam}</span>` : ""}</div>
+                <div class="tiny muted">Mañana: <strong>${m}</strong> · Tarde: <strong>${a}</strong> · ${gymTxt}</div>
+              </div>
+              <span class="tiny muted">Abrir →</span>
+            </div>
+          `;
+        }).join("");
+        root.innerHTML = `<div class="card"><div class="sec-title" style="margin-bottom:6px;">Calendario completo (21 dic – 18 ene)</div>${rows}</div>`;
+        root.querySelectorAll("[data-jump]").forEach(el => {
+          el.onclick = () => { selectedDate = el.dataset.jump; switchTab("hoy"); };
+        });
+      }
+
+      function renderControl(root) {
+        const cards = SUBJECT_ORDER.map(id => {
+          const meta = SUBJECT_META[id];
+          const sub = state.subjects[id];
+          const doneSheets = sub.sheets.filter(s => s.status === "done").length;
+          const pct = Math.round((doneSheets / meta.sheets) * 100);
+          const sheetsHtml = sub.sheets.map(s => {
+            const nextMap = { pending: "wip", wip: "done", done: "pending" };
+            const color = s.status === "done" ? "var(--ok)" : (s.status === "wip" ? "var(--warn)" : "var(--surface-2)");
+            const txtColor = s.status === "pending" ? "var(--text-2)" : "#fff";
+            return `<button type="button" class="btn btn-sm" data-sheet="${id}:${s.num}" data-next="${nextMap[s.status]}" style="background:${color};color:${txtColor};border-color:transparent;">Hoja ${s.num}</button>`;
+          }).join("");
+          const readingsHtml = (sub.readings || []).map(r => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 0; border-top:1px solid var(--border);">
+              <div class="tiny"><strong>${esc(r.title)}</strong> · <span class="tabnum">${r.currentPage}/${r.totalPages} pág</span></div>
+              <button type="button" class="btn btn-sm" data-read-add="${id}:${r.id}">+5 pág</button>
+            </div>
+          `).join("");
+
+          return `
+            <div class="card" style="border-left:4px solid ${meta.hex};">
+              <div class="sec-head">
+                <div>
+                  <div class="sec-title">${meta.name}</div>
+                  <div class="tiny muted tabnum">Examen ${meta.exam} · Prioridad ${meta.priority} · ${doneSheets}/${meta.sheets} hojas (${pct}%)</div>
+                </div>
+                <button type="button" class="btn btn-sm" data-formula="${id}">${sub.formulaDone ? "Formulario ✓" : "Formulario"}</button>
+              </div>
+              <div class="progress-track" style="margin-bottom:8px;"><div class="progress-fill" style="width:${pct}%;background:${meta.hex};"></div></div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">${sheetsHtml}</div>
+              <input class="input" data-stuck="${id}" value="${esc(sub.stuckTopics || "")}" placeholder="Puntos atascados / dudas clave..." style="margin-bottom:6px;" />
+              ${readingsHtml}
+              <button type="button" class="btn btn-sm" data-add-read="${id}" style="margin-top:6px;">+ Añadir lectura / libro</button>
+            </div>
+          `;
+        }).join("");
+
+        root.innerHTML = `
+          ${cards}
+          <div class="card">
+            <div class="sec-title" style="margin-bottom:8px;">Calculadora de nota final</div>
+            <div class="grid-3">
+              <div class="field"><span class="field-lbl">Teoría / Examen</span><input type="number" step="0.1" min="0" max="10" class="input" id="calcExam" value="6.5" /></div>
+              <div class="field"><span class="field-lbl">Hojas / Lab</span><input type="number" step="0.1" min="0" max="10" class="input" id="calcLab" value="7.5" /></div>
+              <div class="field"><span class="field-lbl">Peso lab (%)</span><input type="number" step="1" min="0" max="50" class="input" id="calcWeight" value="20" /></div>
+            </div>
+            <div class="kpi"><div class="kpi-lbl">Nota ponderada</div><div class="kpi-val tabnum" id="calcOut">6.70</div></div>
+          </div>
+        `;
+
+        const updateCalc = () => {
+          const ex = Math.max(0, Math.min(10, Number(root.querySelector("#calcExam").value) || 0));
+          const lb = Math.max(0, Math.min(10, Number(root.querySelector("#calcLab").value) || 0));
+          const w = Math.max(0, Math.min(50, Number(root.querySelector("#calcWeight").value) || 0)) / 100;
+          root.querySelector("#calcOut").textContent = (ex * (1 - w) + lb * w).toFixed(2);
+        };
+        root.querySelector("#calcExam").oninput = updateCalc;
+        root.querySelector("#calcLab").oninput = updateCalc;
+        root.querySelector("#calcWeight").oninput = updateCalc;
+
+        root.querySelectorAll("[data-sheet]").forEach(b => {
+          b.onclick = () => {
+            const [id, numStr] = b.dataset.sheet.split(":");
+            const sh = state.subjects[id].sheets.find(x => x.num === Number(numStr));
+            if (sh) { sh.status = b.dataset.next; saveState(); renderControl(root); }
+          };
+        });
+        root.querySelectorAll("[data-formula]").forEach(b => {
+          b.onclick = () => {
+            const id = b.dataset.formula;
+            state.subjects[id].formulaDone = !state.subjects[id].formulaDone;
+            saveState(); renderControl(root);
+          };
+        });
+        root.querySelectorAll("[data-stuck]").forEach(inp => {
+          inp.onchange = () => { state.subjects[inp.dataset.stuck].stuckTopics = inp.value; saveState(); };
+        });
+        root.querySelectorAll("[data-read-add]").forEach(b => {
+          b.onclick = () => {
+            const [id, rid] = b.dataset.readAdd.split(":");
+            const r = state.subjects[id].readings.find(x => x.id === rid);
+            if (r) { r.currentPage = Math.min(r.totalPages || 999, (r.currentPage || 0) + 5); saveState(); renderControl(root); }
+          };
+        });
+        root.querySelectorAll("[data-add-read]").forEach(b => {
+          b.onclick = () => {
+            const id = b.dataset.addRead;
+            state.subjects[id].readings.push({ id: "r_" + Date.now(), title: "Lectura complementaria", currentPage: 0, totalPages: 30, status: "pending" });
+            saveState(); renderControl(root);
+          };
+        });
+      }
+
+      function renderProgreso(root) {
+        const totalStudyMin = state.sessions.reduce((a, s) => a + (s.minutes || 0), 0);
+        const allAct = Object.values(state.activitiesByDate).flat();
+        const totalLifeMin = allAct.reduce((a, x) => a + (x.minutes || 0), 0);
+        const gymCount = allAct.filter(x => x.category === "gym").length;
+
+        // Chart 1: Daily study bars (SVG)
+        const dates = getAllPlanDates();
+        const dailyMin = dates.map(d => getDaySessions(d).reduce((a, s) => a + (s.minutes || 0), 0));
+        const maxMin = Math.max(60, ...dailyMin);
+        const barsSvg = dates.map((d, i) => {
+          const h = Math.round((dailyMin[i] / maxMin) * 86);
+          const x = i * 18;
+          return `<rect x="${x}" y="${96 - h}" width="12" height="${h}" rx="3" fill="${dailyMin[i] ? "#E05E1B" : "#CBD5E1"}"></rect>`;
+        }).join("");
+
+        // Chart 2: Subject breakdown
+        const subjBars = SUBJECT_ORDER.map(id => {
+          const m = state.sessions.filter(s => s.subjectId === id).reduce((a, s) => a + (s.minutes || 0), 0);
+          const pct = totalStudyMin ? Math.round((m / totalStudyMin) * 100) : 0;
+          return `<div style="margin-bottom:7px;">
+            <div style="display:flex;justify-content:space-between;" class="tiny"><span>${SUBJECT_META[id].name}</span><span class="tabnum">${formatDuration(m)} (${pct}%)</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${SUBJECT_META[id].hex};"></div></div>
+          </div>`;
+        }).join("");
+
+        // Chart 3: Mood polyline (SVG)
+        const moodPts = dates.map((d, i) => {
+          const val = state.moodByDate[d]?.energy;
+          if (!val) return null;
+          const x = i * 18 + 6;
+          const y = 90 - ((val - 1) / 4) * 74;
+          return `${x},${y}`;
+        }).filter(Boolean).join(" ");
+
+        // Chart 4: Study vs Life ratio
+        const totalAll = Math.max(1, totalStudyMin + totalLifeMin);
+        const studyPct = Math.round((totalStudyMin / totalAll) * 100);
+
+        root.innerHTML = `
+          <div class="card">
+            <div class="grid-4">
+              <div class="kpi"><div class="kpi-lbl">Estudio total</div><div class="kpi-val tabnum">${formatDuration(totalStudyMin)}</div></div>
+              <div class="kpi"><div class="kpi-lbl">Vida / Ocio</div><div class="kpi-val tabnum">${formatDuration(totalLifeMin)}</div></div>
+              <div class="kpi"><div class="kpi-lbl">Sesiones gym</div><div class="kpi-val tabnum">${gymCount}</div></div>
+              <div class="kpi"><div class="kpi-lbl">Ratio estudio</div><div class="kpi-val tabnum">${studyPct}%</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sec-title" style="margin-bottom:6px;">Horas de estudio por día</div>
+            <svg viewBox="0 0 ${dates.length * 18} 100" style="width:100%;height:110px;display:block;">${barsSvg}</svg>
+          </div>
+          <div class="card">
+            <div class="sec-title" style="margin-bottom:8px;">Reparto por asignatura</div>
+            ${subjBars}
+          </div>
+          <div class="card">
+            <div class="sec-title" style="margin-bottom:6px;">Evolución de energía (1–5)</div>
+            <svg viewBox="0 0 ${dates.length * 18} 100" style="width:100%;height:105px;display:block;">
+              ${moodPts ? `<polyline fill="none" stroke="#1C6275" stroke-width="2.5" points="${moodPts}" />` : `<text x="10" y="55" fill="#9AA6B5" font-size="12">Marca tu energía en Hoy para ver la curva</text>`}
+            </svg>
+          </div>
+        `;
+      }
+
+      function renderNotas(root) {
+        root.innerHTML = `
+          <div class="card">
+            <div class="sec-title" style="margin-bottom:6px;">Checklist de exámenes</div>
+            <textarea class="textarea" id="noteExam">${esc(state.notes.examChecklist || "")}</textarea>
+          </div>
+          <div class="card">
+            <div class="sec-title" style="margin-bottom:6px;">Notas generales</div>
+            <textarea class="textarea" id="noteGen" style="min-height:140px;">${esc(state.notes.general || "")}</textarea>
+          </div>
+        `;
+        root.querySelector("#noteExam").oninput = e => { state.notes.examChecklist = e.target.value; saveState(); };
+        root.querySelector("#noteGen").oninput = e => { state.notes.general = e.target.value; saveState(); };
+      }
+
+      /* ==================== MODALS (SWITCH, SESSION, ACTIVITY, SETTINGS) ==================== */
+      function openModal() { document.getElementById("modalBackdrop").classList.remove("hidden"); }
+      function closeModal() { document.getElementById("modalBackdrop").classList.add("hidden"); }
+
+      function openSwitchModal() {
+        const t = state.timer;
+        const sheet = document.getElementById("sheet");
+        sheet.innerHTML = `
+          <div class="grab"></div>
+          <div class="sheet-head"><span class="sheet-title">Cambiar tramo en curso</span><button type="button" class="icon-btn" id="mClose">✕</button></div>
+          <p class="tiny muted">Se guardará <strong>${SUBJECT_META[t.subjectId]?.short || "Estudio"}</strong> (${t.startClock || "--:--"}–${nowHHMM()}) y arrancará el nuevo.</p>
+          <div class="field"><span class="field-lbl">Asignatura</span><select class="select" id="swSubj">${SUBJECT_ORDER.map(id => `<option value="${id}" ${id === t.subjectId ? "selected" : ""}>${SUBJECT_META[id].name}</option>`).join("")}</select></div>
+          <div class="field"><span class="field-lbl">Actividad</span><select class="select" id="swAct">${ACTIVITIES.map(a => `<option value="${a}" ${a === t.activity ? "selected" : ""}>${a}</option>`).join("")}</select></div>
+          <div class="field"><span class="field-lbl">Nota</span><input class="input" id="swNote" placeholder="Ej. Hoja 2 ej. 3" /></div>
+          <div style="display:flex;gap:8px;"><button type="button" class="btn btn-primary" id="swGo" style="flex:1;">Guardar y cambiar</button><button type="button" class="btn btn-danger" id="swStop">Solo terminar</button></div>
+        `;
+        openModal();
+        sheet.querySelector("#mClose").onclick = closeModal;
+        sheet.querySelector("#swStop").onclick = () => { closeModal(); stopAndAutoSaveTimer(); };
+        sheet.querySelector("#swGo").onclick = () => {
+          const ns = sheet.querySelector("#swSubj").value;
+          const na = sheet.querySelector("#swAct").value;
+          const nn = sheet.querySelector("#swNote").value;
+          commitTimerSession();
+          closeModal();
+          startTimerNow(ns, na, 0, nn);
+        };
+      }
+
+      function openSessionModal({ editId }) {
+        const existing = editId ? state.sessions.find(s => s.id === editId) : null;
+        const sheet = document.getElementById("sheet");
+        sheet.innerHTML = `
+          <div class="grab"></div>
+          <div class="sheet-head"><span class="sheet-title">${existing ? "Editar sesión" : "Añadir sesión de estudio"}</span><button type="button" class="icon-btn" id="mClose">✕</button></div>
+          <div class="field"><span class="field-lbl">Asignatura</span><select class="select" id="sSubj">${SUBJECT_ORDER.map(id => `<option value="${id}" ${existing?.subjectId === id ? "selected" : ""}>${SUBJECT_META[id].name}</option>`).join("")}</select></div>
+          <div class="grid-2">
+            <div class="field"><span class="field-lbl">De (HH:MM)</span><input type="time" class="input" id="sStart" value="${existing?.startTime || "09:30"}" /></div>
+            <div class="field"><span class="field-lbl">A (HH:MM)</span><input type="time" class="input" id="sEnd" value="${existing?.endTime || "11:00"}" /></div>
+          </div>
+          <div class="field"><span class="field-lbl">Actividad</span><select class="select" id="sAct">${ACTIVITIES.map(a => `<option value="${a}" ${existing?.activity === a ? "selected" : ""}>${a}</option>`).join("")}</select></div>
+          <div class="field"><span class="field-lbl">Nota</span><input class="input" id="sNote" value="${esc(existing?.note || "")}" /></div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary" id="sSave" style="flex:1;">Guardar</button>
+            ${existing ? `<button type="button" class="btn btn-danger" id="sDel">Borrar</button>` : ""}
+          </div>
+        `;
+        openModal();
+        sheet.querySelector("#mClose").onclick = closeModal;
+        sheet.querySelector("#sSave").onclick = () => {
+          const st = sheet.querySelector("#sStart").value;
+          const en = sheet.querySelector("#sEnd").value;
+          const r = calcRange(st, en);
+          if (!r.valid) { showToast("Hora no válida"); return; }
+          const overlaps = findOverlap(selectedDate, st, en, existing?.id);
+          if (overlaps.length) showToast(`Aviso: solapa con ${overlaps.join(", ")}`);
+          const rec = {
+            id: existing?.id || ("s_" + Date.now()),
+            date: existing?.date || selectedDate,
+            subjectId: sheet.querySelector("#sSubj").value,
+            activity: sheet.querySelector("#sAct").value,
+            startTime: st,
+            endTime: en,
+            minutes: r.minutes,
+            note: sheet.querySelector("#sNote").value.trim(),
+            source: existing?.source || "manual"
+          };
+          if (existing) {
+            state.sessions = state.sessions.map(x => x.id === existing.id ? rec : x);
+          } else {
+            state.sessions.unshift(rec);
+          }
+          saveState(); closeModal(); renderActiveTab();
+        };
+        if (existing) {
+          sheet.querySelector("#sDel").onclick = () => {
+            state.sessions = state.sessions.filter(x => x.id !== existing.id);
+            saveState(); closeModal(); renderActiveTab();
+          };
+        }
+      }
+
+      function openActivityModal({ editId }) {
+        const list = getDayActivities(selectedDate);
+        const existing = editId ? list.find(a => a.id === editId) : null;
+        const sheet = document.getElementById("sheet");
+        sheet.innerHTML = `
+          <div class="grab"></div>
+          <div class="sheet-head"><span class="sheet-title">${existing ? "Editar actividad" : "Añadir gym, amigos u ocio"}</span><button type="button" class="icon-btn" id="mClose">✕</button></div>
+          <div class="field"><span class="field-lbl">Categoría</span><select class="select" id="aCat">${LIFE_CATEGORIES.map(c => `<option value="${c.id}" ${existing?.category === c.id ? "selected" : ""}>${c.label}</option>`).join("")}</select></div>
+          <div class="grid-2">
+            <div class="field"><span class="field-lbl">De (HH:MM)</span><input type="time" class="input" id="aStart" value="${existing?.startTime || "18:00"}" /></div>
+            <div class="field"><span class="field-lbl">A (HH:MM)</span><input type="time" class="input" id="aEnd" value="${existing?.endTime || "19:30"}" /></div>
+          </div>
+          <div class="field"><span class="field-lbl">Nota</span><input class="input" id="aNote" value="${esc(existing?.note || "")}" /></div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary" id="aSave" style="flex:1;">Guardar</button>
+            ${existing ? `<button type="button" class="btn btn-danger" id="aDel">Borrar</button>` : ""}
+          </div>
+        `;
+        openModal();
+        sheet.querySelector("#mClose").onclick = closeModal;
+        sheet.querySelector("#aSave").onclick = () => {
+          const st = sheet.querySelector("#aStart").value;
+          const en = sheet.querySelector("#aEnd").value;
+          const r = calcRange(st, en);
+          if (!r.valid) { showToast("Hora no válida"); return; }
+          const rec = {
+            id: existing?.id || ("a_" + Date.now()),
+            category: sheet.querySelector("#aCat").value,
+            startTime: st,
+            endTime: en,
+            minutes: r.minutes,
+            note: sheet.querySelector("#aNote").value.trim()
+          };
+          const nextList = existing ? list.map(x => x.id === existing.id ? rec : x) : [...list, rec];
+          state.activitiesByDate[selectedDate] = nextList;
+          saveState(); closeModal(); renderActiveTab();
+        };
+        if (existing) {
+          sheet.querySelector("#aDel").onclick = () => {
+            state.activitiesByDate[selectedDate] = list.filter(x => x.id !== existing.id);
+            saveState(); closeModal(); renderActiveTab();
+          };
+        }
+      }
+
+      /* ==================== PURE-JS ZIP & SETTINGS ==================== */
+      function crc32(bytes) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          crc ^= bytes[i];
+          for (let j = 0; j < 8; j++) crc = (crc >>> 1) ^ (crc & 1 ? 0xEDB88320 : 0);
+        }
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+      function buildZip(entries) {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+        for (const e of entries) {
+          const nameBytes = enc.encode(e.name);
+          const dataBytes = typeof e.data === "string" ? enc.encode(e.data) : e.data;
+          const sum = crc32(dataBytes);
+          const loc = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(loc.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(8, 0, true);
+          lv.setUint32(14, sum, true);
+          lv.setUint32(18, dataBytes.length, true);
+          lv.setUint32(22, dataBytes.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          loc.set(nameBytes, 30);
+          localParts.push(loc, dataBytes);
+
+          const cen = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(cen.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint32(16, sum, true);
+          cv.setUint32(20, dataBytes.length, true);
+          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint32(28, nameBytes.length, true);
+          cv.setUint32(42, offset, true);
+          cen.set(nameBytes, 46);
+          centralParts.push(cen);
+          offset += loc.length + dataBytes.length;
+        }
+        const centralSize = centralParts.reduce((a, b) => a + b.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+      }
+
+      function makeIconPng(size) {
+        const c = document.createElement("canvas");
+        c.width = size; c.height = size;
+        const ctx = c.getContext("2d");
+        const g = ctx.createLinearGradient(0, 0, size, size);
+        g.addColorStop(0, "#E05E1B");
+        g.addColorStop(1, "#1C6275");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = `700 ${Math.round(size * 0.36)}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("F3", size / 2, size / 2 + size * 0.02);
+        return new Promise(res => c.toBlob(b => b.arrayBuffer().then(buf => res(new Uint8Array(buf))), "image/png"));
+      }
+
+      function openSettingsModal() {
+        const sheet = document.getElementById("sheet");
+        sheet.innerHTML = `
+          <div class="grab"></div>
+          <div class="sheet-head"><span class="sheet-title">Ajustes y PWA · v10.1</span><button type="button" class="icon-btn" id="mClose">✕</button></div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <button type="button" class="btn" id="expJson">Exportar .json</button>
+            <button type="button" class="btn" id="expIcs">Exportar .ics</button>
+          </div>
+          <div class="field">
+            <span class="field-lbl">Importar copia .json</span>
+            <input type="file" accept="application/json" class="input" id="impJson" />
+          </div>
+          <button type="button" class="btn btn-petrol" id="dlZip" style="width:100%;margin-bottom:8px;">Descargar paquete PWA (plan-navidad-v10.1.zip)</button>
+          <button type="button" class="btn btn-danger" id="resetAll" style="width:100%;">Borrar datos locales</button>
+        `;
+        openModal();
+        sheet.querySelector("#mClose").onclick = closeModal;
+        sheet.querySelector("#expJson").onclick = () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a"); a.href = url; a.download = `plan-navidad-v10.1-${toISO(new Date())}.json`; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+        sheet.querySelector("#expIcs").onclick = () => {
+          const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//UAM//PlanNavidadF3//ES"];
+          for (const id of SUBJECT_ORDER) {
+            const d = SUBJECT_META[id].exam.replace(/-/g, "");
+            lines.push("BEGIN:VEVENT", `DTSTART:${d}`, `DTEND:${d}`, `SUMMARY:Examen ${SUBJECT_META[id].name}`, "END:VEVENT");
+          }
+          lines.push("END:VCALENDAR");
+          const blob = new Blob([lines.join("\r\n")], { type: "text/calendar" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a"); a.href = url; a.download = "plan-navidad-fisica-v10.1.ics"; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+        sheet.querySelector("#impJson").onchange = (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              writeStore(STORAGE_KEY, String(r.result));
+              state = loadState();
+              applyTheme();
+              closeModal();
+              renderActiveTab();
+              showToast("Copia .json importada");
+            } catch (err) { showToast("Archivo .json no válido"); }
+          };
+          r.readAsText(f);
+        };
+        sheet.querySelector("#dlZip").onclick = async () => {
+          const manifest = JSON.stringify({
+            name: "Plan Navidad Física 3º",
+            short_name: "Plan Navidad",
+            start_url: "./index.html",
+            display: "standalone",
+            background_color: "#F4F6F8",
+            theme_color: "#E05E1B",
+            icons: [
+              { src: "icon-192.png", sizes: "192x192", type: "image/png" },
+              { src: "icon-512.png", sizes: "512x512", type: "image/png" }
+            ]
+          }, null, 2);
+          const sw = `const CACHE_NAME = "plan-navidad-v10.1";\nself.addEventListener("install", e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"]))); self.skipWaiting(); });\nself.addEventListener("fetch", e => { e.respondWith(fetch(e.request).then(res => { const cp = res.clone(); caches.open(CACHE_NAME).then(c => c.put(e.request, cp)); return res; }).catch(() => caches.match(e.request))); });`;
+          const i192 = await makeIconPng(192);
+          const i512 = await makeIconPng(512);
+          const zip = buildZip([
+            { name: "index.html", data: document.documentElement.outerHTML },
+            { name: "manifest.json", data: manifest },
+            { name: "sw.js", data: sw },
+            { name: "icon-192.png", data: i192 },
+            { name: "icon-512.png", data: i512 }
+          ]);
+          const url = URL.createObjectURL(zip);
+          const a = document.createElement("a"); a.href = url; a.download = "plan-navidad-v10.1.zip"; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast("ZIP v10.1 descargado");
+        };
+        sheet.querySelector("#resetAll").onclick = () => {
+          state = buildDefaultState();
+          saveState();
+          closeModal();
+          renderActiveTab();
+          showToast("Datos reiniciados");
+        };
+      }
+
+      /* ==================== NAVIGATION, THEME & BOOT ==================== */
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+        renderActiveTab();
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", state.theme === "dark" ? "dark" : "light");
+      }
+
+      function showToast(msg, cb) {
+        const box = document.getElementById("toastBox");
+        const act = document.getElementById("toastAction");
+        document.getElementById("toastMsg").textContent = msg;
+        toastCb = cb || null;
+        if (cb) { act.textContent = "Deshacer / Ver"; act.classList.remove("hidden"); }
+        else { act.classList.add("hidden"); }
+        box.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.add("hidden"), 4500);
+      }
+
+      try {
+        state = loadState();
+        applyTheme();
+
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+          btn.onclick = () => switchTab(btn.dataset.tab);
+        });
+        document.getElementById("btnThemeToggle").onclick = () => {
+          state.theme = state.theme === "dark" ? "light" : "dark";
+          saveState(); applyTheme();
+        };
+        document.getElementById("btnSettings").onclick = openSettingsModal;
+        document.getElementById("modalBackdrop").onclick = e => { if (e.target.id === "modalBackdrop") closeModal(); };
+        document.getElementById("toastAction").onclick = () => {
+          if (toastCb) toastCb();
+          document.getElementById("toastBox").classList.add("hidden");
+        };
+        document.getElementById("mtSwitchBtn").onclick = openSwitchModal;
+        document.getElementById("mtPauseBtn").onclick = () => {
+          const t = state.timer;
+          if (t.running) { t.elapsedMs = getTimerElapsedMs(); t.running = false; t.startedAt = null; }
+          else { t.running = true; t.startedAt = Date.now(); }
+          saveState(); updateClockAndTimerUI();
+        };
+        document.getElementById("mtStopBtn").onclick = stopAndAutoSaveTimer;
+
+        clockTimer = setInterval(updateClockAndTimerUI, 500);
+        updateClockAndTimerUI();
+        renderActiveTab();
+      } catch (err) {
+        document.getElementById("appRoot").innerHTML = `<div class="card"><strong>Error al iniciar v10.1</strong><div class="tiny muted">${esc(err && err.message ? err.message : err)}</div></div>`;
+      }
+    })();
+  </script>
+
+</body></html>
