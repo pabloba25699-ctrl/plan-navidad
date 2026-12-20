@@ -815,7 +815,7 @@
 
       /* ==================== CONSTANTS & SUBJECT DATA ==================== */
       const APP_VERSION = "11.0";
-      const CACHE_NAME = "plan-navidad-fisica-r2";
+      const CACHE_NAME = "plan-navidad-fisica-r3";
       const STORAGE_KEY = "planNavidadF3_v11";
       const LEGACY_KEYS = [
         "planNavidadF3_v10_1", "planNavidadF3_v10", "planNavidadF3_v9",
@@ -885,7 +885,8 @@
         clock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>',
         layers: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
         flag: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
-        plus: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'
+        plus: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+        gym: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>'
       };
 
       const memStore = new Map();
@@ -1745,11 +1746,28 @@
           const isOff = Boolean(OFF_FULL[d]);
           const isToday = d === realToday;
           const hasStudy = getDaySessions(d).length > 0;
+          const dayActs = getDayActivities(d);
+          const hasGym = dayActs.some(a => a.category === "gym");
+          const hasLife = dayActs.length > 0;
           const isAct = d === iso;
           const dots = [];
-          if (isExam) dots.push(`<span class="date-dot" style="background:${isAct ? "#fff" : "var(--petrol)"};"></span>`);
-          if (hasStudy) dots.push(`<span class="date-dot" style="background:${isAct ? "#fff" : "var(--accent)"};"></span>`);
-          return `<button type="button" class="date-chip ${isAct ? "active" : ""} ${isOff ? "off-day" : ""} ${isToday ? "is-today" : ""}" data-iso="${d}">
+          const tipParts = [formatShortDate(d)];
+          if (isExam) {
+            dots.push(`<span class="date-dot" style="background:${isAct ? "#fff" : "var(--petrol)"};"></span>`);
+            tipParts.push("Examen");
+          }
+          if (hasStudy) {
+            dots.push(`<span class="date-dot" style="background:${isAct ? "#fff" : "var(--accent)"};"></span>`);
+            tipParts.push("Estudio");
+          }
+          if (hasGym) {
+            dots.push(`<span class="date-dot" style="background:${isAct ? "rgba(255,255,255,0.92)" : "var(--ok)"};"></span>`);
+            tipParts.push("Gym");
+          } else if (hasLife) {
+            dots.push(`<span class="date-dot" style="background:${isAct ? "rgba(255,255,255,0.75)" : "var(--text-3)"};"></span>`);
+            tipParts.push("Vida");
+          }
+          return `<button type="button" class="date-chip ${isAct ? "active" : ""} ${isOff ? "off-day" : ""} ${isToday ? "is-today" : ""}" data-iso="${d}" title="${esc(tipParts.join(" · "))}">
             <div class="tiny" style="opacity:${isAct ? 0.9 : 0.72};">${formatShortDate(d).split(" ")[0]}</div>
             <div style="font-weight:750;font-size:14px;" class="tabnum">${parseISO(d).getDate()}</div>
             <div class="date-dots">${dots.join("")}</div>
@@ -1846,6 +1864,12 @@
               </div>
             </div>
             <div class="date-strip" id="dateStrip">${stripHtml}</div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px;padding-left:2px;font-size:10.5px;color:var(--text-3);">
+              <span class="legend-item"><span class="date-dot" style="background:var(--petrol);"></span>Examen</span>
+              <span class="legend-item"><span class="date-dot" style="background:var(--accent);"></span>Estudio</span>
+              <span class="legend-item"><span class="date-dot" style="background:var(--ok);"></span>Gym</span>
+              <span class="legend-item"><span class="date-dot" style="background:var(--text-3);"></span>Vida</span>
+            </div>
             <div class="mini-stats">
               <div class="mini-stat">
                 <div class="mini-stat-ic" style="background:var(--accent-soft);color:var(--accent);">${ICONS.clock}</div>
@@ -2103,13 +2127,33 @@
 
       function renderPlan(root) {
         const realToday = getRealToday();
-        const rows = getAllPlanDates().map(iso => {
+        const planDates = getAllPlanDates();
+        const gymDays = planDates.filter(d => getDayActivities(d).some(a => a.category === "gym")).length;
+        const rows = planDates.map(iso => {
           const dObj = state.blocksByDate[iso] || {};
           const exams = examsOnDate(iso);
           const isOff = Boolean(OFF_FULL[iso]);
           const isToday = iso === realToday;
           const badgeCls = exams.length ? "is-exam" : (isToday ? "is-today" : (isOff ? "is-off" : ""));
           const studied = getDaySessions(iso).reduce((a, s) => a + (s.minutes || 0), 0);
+
+          const acts = getDayActivities(iso);
+          const lifeByCat = {};
+          for (const a of acts) {
+            const catId = LIFE_CATEGORIES.some(c => c.id === a.category) ? a.category : "other";
+            lifeByCat[catId] = (lifeByCat[catId] || 0) + (a.minutes || 0);
+          }
+          const lifeChipsHtml = LIFE_CATEGORIES
+            .filter(cat => lifeByCat[cat.id] !== undefined)
+            .map(cat => {
+              const cc = cat.id === "gym" ? "var(--ok)" : cHex(cat);
+              const label = cat.id === "gym" ? "Gym" : cat.label;
+              const mins = lifeByCat[cat.id];
+              const mark = cat.id === "gym"
+                ? ICONS.gym
+                : `<span style="width:6px;height:6px;border-radius:50%;background:${cc};flex-shrink:0;"></span>`;
+              return `<span class="pill" style="background:color-mix(in srgb, ${cc} 12%, transparent);color:${cc};border-color:color-mix(in srgb, ${cc} 36%, transparent);">${mark}${esc(label)}${mins > 0 ? ` · ${formatDuration(mins)}` : ""}</span>`;
+            }).join("");
 
           const makeSlotChip = (blk, fallback) => {
             if (!blk) return `<span class="pill" style="opacity:0.65;">${fallback}</span>`;
@@ -2139,6 +2183,7 @@
                   </div>
                   <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                     ${slotsHtml}
+                    ${lifeChipsHtml}
                   </div>
                 </div>
               </div>
@@ -2153,7 +2198,10 @@
                 <div class="sec-title" style="font-size:16px;">Calendario</div>
                 <div class="tiny muted">21 dic 2026 – 18 ene 2027</div>
               </div>
-              <span class="pill pill-outline tabnum">29 días</span>
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span class="pill" style="background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb, var(--ok) 32%, transparent);">${ICONS.gym}<span class="tabnum">${gymDays} d gym</span></span>
+                <span class="pill pill-outline tabnum">29 días</span>
+              </div>
             </div>
             ${rows}
           </div>

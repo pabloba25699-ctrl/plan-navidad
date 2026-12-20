@@ -1,5 +1,5 @@
 /* Service Worker · Plan Navidad Física 3º */
-const CACHE_NAME = "plan-navidad-fisica-r2";
+const CACHE_NAME = "plan-navidad-fisica-r3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
