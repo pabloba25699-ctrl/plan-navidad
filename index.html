@@ -845,10 +845,10 @@
 
       const SUBJECT_ORDER = ["termo", "cuantica", "optica", "metodos", "electro"];
       const SUBJECT_META = {
-        termo:    { name: "Termodinámica", short: "Termo", hex: "#D96214", darkHex: "#F28B44", sheets: 6, priority: 9.0, exam: "2027-01-11", critical: true },
-        cuantica: { name: "Física Cuántica", short: "Cuántica", hex: "#175B6D", darkHex: "#4FB3CC", sheets: 5, priority: 8.0, exam: "2027-01-15", critical: true },
+        termo:    { name: "Termodinámica", short: "Termo", hex: "#D96214", darkHex: "#F28B44", sheets: 6, priority: 9.0, exam: "2027-01-18", critical: true },
+        cuantica: { name: "Física Cuántica", short: "Cuántica", hex: "#175B6D", darkHex: "#4FB3CC", sheets: 5, priority: 8.0, exam: "2027-01-11", critical: true },
         optica:   { name: "Óptica", short: "Óptica", hex: "#6F4AC2", darkHex: "#A88BF5", sheets: 4, priority: 7.5, exam: "2027-01-08", critical: true },
-        metodos:  { name: "Métodos Matemáticos III", short: "Métodos III", hex: "#197A4E", darkHex: "#42C489", sheets: 5, priority: 6.5, exam: "2027-01-18", critical: false },
+        metodos:  { name: "Métodos Matemáticos III", short: "Métodos III", hex: "#197A4E", darkHex: "#42C489", sheets: 5, priority: 6.5, exam: "2027-01-15", critical: false },
         electro:  { name: "Electrodinámica Clásica", short: "Electro", hex: "#5D6978", darkHex: "#9BA9BC", sheets: 4, priority: 1.0, exam: "2027-01-13", critical: false }
       };
 
@@ -1247,6 +1247,14 @@
       }
 
       /* ==================== STATE, DEFAULT PLAN & SAFE MIGRATION ==================== */
+      function getNextUpcomingSubject(iso) {
+        const upcoming = SUBJECT_ORDER
+          .map(id => ({ id, exam: SUBJECT_META[id].exam }))
+          .filter(x => x.exam > iso)
+          .sort((a, b) => a.exam.localeCompare(b.exam));
+        return upcoming.length ? upcoming[0].id : null;
+      }
+
       function buildDefaultBlocks() {
         const pattern = [
           ["termo", "optica"], ["cuantica", "metodos"], ["termo", "cuantica"],
@@ -1254,22 +1262,33 @@
         ];
         const blocks = {};
         let idx = 0;
+        const firstExamDate = SUBJECT_ORDER.map(id => SUBJECT_META[id].exam).sort()[0];
         for (const iso of getAllPlanDates()) {
           if (OFF_FULL[iso] || isExamDay(iso)) {
             blocks[iso] = { morning: null, afternoon: null };
             idx++;
             continue;
           }
+          if (iso >= firstExamDate) {
+            const nextSubj = getNextUpcomingSubject(iso);
+            if (!nextSubj) {
+              blocks[iso] = { morning: null, afternoon: null };
+            } else {
+              blocks[iso] = {
+                morning: { id: `${iso}_m`, slot: "Mañana", subjectId: nextSubj, focus: "Problemas / Teoría", done: false },
+                afternoon: OFF_AFTERNOON[iso] ? null : { id: `${iso}_a`, slot: "Tarde", subjectId: nextSubj, focus: "Repaso / Formulario", done: false }
+              };
+            }
+            idx++;
+            continue;
+          }
           const pair = pattern[idx % pattern.length];
           idx++;
-          const pool = ["termo", "cuantica", "optica", "metodos", "electro"];
-          const pickValid = (subj, candidates) => {
-            if (SUBJECT_META[subj].exam > iso) return subj;
-            const avail = candidates.filter(s => SUBJECT_META[s].exam > iso);
-            return avail.length ? avail[idx % avail.length] : subj;
-          };
-          const mSubj = pickValid(pair[0], pool);
-          const aSubj = pickValid(pair[1], pool.filter(s => s !== mSubj));
+          let mSubj = pair[0];
+          let aSubj = pair[1];
+          if (iso === "2027-01-07") {
+            aSubj = "optica";
+          }
           blocks[iso] = {
             morning: { id: `${iso}_m`, slot: "Mañana", subjectId: mSubj, focus: "Problemas / Lectura", done: false },
             afternoon: OFF_AFTERNOON[iso] ? null : { id: `${iso}_a`, slot: "Tarde", subjectId: aSubj, focus: "Problemas / Repaso", done: false }
@@ -1360,6 +1379,7 @@
         merged.eveChecklist = (parsed.eveChecklist && typeof parsed.eveChecklist === "object") ? Object.assign({}, parsed.eveChecklist) : {};
 
         merged.blocksByDate = Object.assign({}, def.blocksByDate, parsed.blocksByDate || {});
+        const firstExamDate = SUBJECT_ORDER.map(id => SUBJECT_META[id].exam).sort()[0];
         for (const iso of getAllPlanDates()) {
           if (!merged.blocksByDate[iso]) merged.blocksByDate[iso] = { morning: null, afternoon: null };
           if (isExamDay(iso)) {
@@ -1367,6 +1387,20 @@
             const a = merged.blocksByDate[iso].afternoon;
             if (m && !m.done) merged.blocksByDate[iso].morning = null;
             if (a && !a.done && !a.userUnlocked) merged.blocksByDate[iso].afternoon = null;
+            continue;
+          }
+          if (iso === "2027-01-07") {
+            const a = merged.blocksByDate[iso].afternoon;
+            if (a && !a.done && a.subjectId === "metodos") a.subjectId = "optica";
+          }
+          if (iso >= firstExamDate) {
+            const nextSubj = getNextUpcomingSubject(iso);
+            for (const slot of ["morning", "afternoon"]) {
+              const blk = merged.blocksByDate[iso][slot];
+              if (blk && !blk.done && nextSubj && blk.subjectId !== nextSubj) {
+                blk.subjectId = nextSubj;
+              }
+            }
           }
         }
 
