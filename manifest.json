@@ -1,20 +1,39 @@
 {
+  "id": "./",
   "name": "Plan Navidad Física 3º",
   "short_name": "Plan Navidad",
-  "start_url": "./index.html",
+  "description": "Planificador de estudio de Física 3º (21 dic – 18 ene).",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#F4F6F8",
-  "theme_color": "#E05E1B",
+  "orientation": "portrait",
+  "background_color": "#F3F4F6",
+  "theme_color": "#CC5C00",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
