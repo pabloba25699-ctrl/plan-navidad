@@ -30,11 +30,14 @@
       --accent-2: #E87424;
       --accent-hover: #B35000;
       --accent-soft: rgba(204, 92, 0, 0.10);
+      --accent-fg: #FFFFFF;
       --petrol: #175B6D;
       --petrol-2: #247B92;
       --petrol-soft: rgba(23, 91, 109, 0.10);
+      --petrol-fg: #FFFFFF;
       --ok: #197A4E;
       --ok-soft: rgba(25, 122, 78, 0.11);
+      --ok-fg: #FFFFFF;
       --warn: #B56E08;
       --warn-soft: rgba(181, 110, 8, 0.12);
       --bad: #B93232;
@@ -67,11 +70,14 @@
       --accent-2: #F79A5A;
       --accent-hover: #F58F4F;
       --accent-soft: rgba(240, 123, 50, 0.15);
+      --accent-fg: #FFFFFF;
       --petrol: #4CA9C2;
       --petrol-2: #6BC1D8;
       --petrol-soft: rgba(76, 169, 194, 0.15);
+      --petrol-fg: #FFFFFF;
       --ok: #3DC084;
       --ok-soft: rgba(61, 192, 132, 0.16);
+      --ok-fg: #FFFFFF;
       --warn: #E8A83C;
       --warn-soft: rgba(232, 168, 60, 0.16);
       --bad: #EA6666;
@@ -189,7 +195,7 @@
     .focus-pill:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
     .focus-pill.active {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff; border-color: transparent;
+      color: var(--accent-fg); border-color: transparent;
       box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 32%, transparent);
     }
 
@@ -276,17 +282,17 @@
     .btn:active { transform: scale(0.97); }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff; border-color: transparent;
+      color: var(--accent-fg); border-color: transparent;
       box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 26%, transparent);
     }
     .btn-primary:hover { filter: brightness(1.05); border-color: transparent; transform: translateY(-1px); }
     .btn-petrol {
       background: linear-gradient(135deg, var(--petrol), var(--petrol-2));
-      color: #fff; border-color: transparent;
+      color: var(--petrol-fg); border-color: transparent;
       box-shadow: 0 3px 10px color-mix(in srgb, var(--petrol) 24%, transparent);
     }
     .btn-petrol:hover { filter: brightness(1.06); border-color: transparent; }
-    .btn-ok { background: var(--ok); color: #fff; border-color: transparent; }
+    .btn-ok { background: var(--ok); color: var(--ok-fg); border-color: transparent; }
     .btn-ok:hover { filter: brightness(1.06); border-color: transparent; }
     .btn-ghost { background: transparent; border-color: transparent; color: var(--text-2); }
     .btn-ghost:hover { background: var(--surface-2); color: var(--text); border-color: transparent; }
@@ -361,7 +367,7 @@
     .date-chip:hover { border-color: var(--border-strong); transform: translateY(-1px); }
     .date-chip.active {
       background: linear-gradient(145deg, var(--accent), var(--accent-2));
-      color: #fff; border-color: transparent;
+      color: var(--accent-fg); border-color: transparent;
       box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 30%, transparent);
     }
     .date-chip.is-today:not(.active) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
@@ -494,7 +500,7 @@
     }
     .sheet-chip:hover { border-color: var(--border-strong); transform: translateY(-1px); }
     .sheet-chip.wip { background: var(--warn-soft); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
-    .sheet-chip.done { background: var(--ok); color: #fff; border-color: transparent; }
+    .sheet-chip.done { background: var(--ok); color: var(--ok-fg); border-color: transparent; }
     .prio-dots { display: inline-flex; gap: 2.5px; align-items: center; margin-left: 2px; }
     .prio-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--surface-3); }
     .prio-dot.on { background: var(--accent); }
@@ -652,6 +658,18 @@
       padding: 10px 0; border-bottom: 1px solid var(--border);
     }
     .setting-row:last-child { border-bottom: none; }
+    .color-ctrl { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .color-swatch-input {
+      width: 34px; height: 28px; padding: 0;
+      border: 1px solid var(--border-strong); border-radius: 8px;
+      background: transparent; cursor: pointer; flex-shrink: 0;
+    }
+    .color-swatch-input::-webkit-color-swatch-wrapper { padding: 2px; }
+    .color-swatch-input::-webkit-color-swatch { border: none; border-radius: 5px; }
+    .color-swatch-input::-moz-color-swatch { border: none; border-radius: 5px; }
+    .sheet-stepper { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .sheet-stepper-input { width: 48px; text-align: center; padding: 4px; font-size: 12.5px; font-weight: 700; }
+    .subj-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
     .toggle {
       position: relative; width: 44px; height: 25px; flex-shrink: 0;
       appearance: none; -webkit-appearance: none;
@@ -690,7 +708,7 @@
     }
     html[data-theme="dark"] .toast { background: #F1F5F9; color: #0F172A; }
     .toast button {
-      border: none; background: var(--accent); color: #fff;
+      border: none; background: var(--accent); color: var(--accent-fg);
       border-radius: 999px; padding: 4.5px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .divider { height: 1px; background: var(--border); margin: 14px 0; }
@@ -708,7 +726,7 @@
     .mood-btn:hover { border-color: var(--border-strong); color: var(--text); }
     .mood-btn.active {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff; border-color: transparent;
+      color: var(--accent-fg); border-color: transparent;
       box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent);
     }
   </style>
@@ -906,8 +924,152 @@
       let expandedExamLight = {};
       let showMaskGuide = true;
 
+      const GLOBAL_COLOR_ITEMS = [
+        { key: "accent", label: "Botones principales", desc: "Acento, pestaña activa y barras", light: "#CC5C00", dark: "#F07B32" },
+        { key: "petrol", label: "Botones secundarios", desc: "Estudiar, regar y exámenes", light: "#175B6D", dark: "#4CA9C2" },
+        { key: "ok", label: "Completado", desc: "Hojas y bloques hechos", light: "#197A4E", dark: "#3DC084" },
+        { key: "bg", label: "Fondo", desc: "Tema activo", light: "#F3F4F6", dark: "#0B0F15", perTheme: true },
+        { key: "surface", label: "Tarjetas", desc: "Tema activo", light: "#FFFFFF", dark: "#141A23", perTheme: true }
+      ];
+
+      function isValidHex(h) { return typeof h === "string" && /^#[0-9a-fA-F]{6}$/.test(h.trim()); }
+      function normalizeHex(h) { return isValidHex(h) ? h.trim().toUpperCase() : null; }
+      function hexToRgb(hex) {
+        const h = (normalizeHex(hex) || "#000000").slice(1);
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+      }
+      function rgbToHex(r, g, b) {
+        const c = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+        return ("#" + c(r) + c(g) + c(b)).toUpperCase();
+      }
+      function mixHex(a, b, t) {
+        const ra = hexToRgb(a), rb = hexToRgb(b);
+        return rgbToHex(ra[0] + (rb[0] - ra[0]) * t, ra[1] + (rb[1] - ra[1]) * t, ra[2] + (rb[2] - ra[2]) * t);
+      }
+      function hexRgba(hex, alpha) {
+        const [r, g, b] = hexToRgb(hex);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+      function relLuminance(hex) {
+        const toLin = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        const [r, g, b] = hexToRgb(hex);
+        return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+      }
+      function contrastTextFor(hex) {
+        return relLuminance(hex) > 0.44 ? "#0F172A" : "#FFFFFF";
+      }
+
+      function defaultSubjectSheets() {
+        const out = {};
+        for (const id of SUBJECT_ORDER) out[id] = SUBJECT_META[id].sheets;
+        return out;
+      }
+      function defaultCustomColors() {
+        return { accent: null, petrol: null, ok: null, bgLight: null, bgDark: null, surfaceLight: null, surfaceDark: null, subjects: {} };
+      }
+      function getGlobalColorProp(key, dark) {
+        const isD = typeof dark === "boolean" ? dark : isDarkMode();
+        if (key === "bg") return isD ? "bgDark" : "bgLight";
+        if (key === "surface") return isD ? "surfaceDark" : "surfaceLight";
+        return key;
+      }
+      function defaultGlobalColor(key, dark) {
+        const isD = typeof dark === "boolean" ? dark : isDarkMode();
+        const item = GLOBAL_COLOR_ITEMS.find(x => x.key === key);
+        return item ? (isD ? item.dark : item.light) : "#CC5C00";
+      }
+      function getCustomGlobalColor(key, dark) {
+        const cc = (state && state.settings && state.settings.customColors) || {};
+        return normalizeHex(cc[getGlobalColorProp(key, dark)]);
+      }
+      function getEffectiveGlobalColor(key, dark) {
+        return getCustomGlobalColor(key, dark) || defaultGlobalColor(key, dark);
+      }
+      function getSheetCount(id) {
+        const cfg = state && state.settings && state.settings.subjectSheets;
+        if (cfg && typeof cfg[id] === "number" && Number.isFinite(cfg[id])) {
+          return Math.max(0, Math.min(99, Math.round(cfg[id])));
+        }
+        return (SUBJECT_META[id] && SUBJECT_META[id].sheets) || 0;
+      }
+      function resizeSubjectSheets(id, count) {
+        const n = Math.max(0, Math.min(99, Math.floor(Number(count) || 0)));
+        if (!state.settings.subjectSheets) state.settings.subjectSheets = defaultSubjectSheets();
+        state.settings.subjectSheets[id] = n;
+        const sub = state.subjects[id];
+        if (!sub) return;
+        const existing = Array.isArray(sub.sheets) ? sub.sheets.slice() : [];
+        const next = [];
+        for (let i = 1; i <= n; i++) {
+          const prev = existing.find(x => x && x.num === i) || existing[i - 1];
+          next.push({ num: i, status: prev && prev.status ? prev.status : "pending", note: prev && prev.note ? prev.note : "" });
+        }
+        sub.sheets = next;
+      }
+
+      function applyCustomColors() {
+        const el = document.documentElement;
+        const dark = isDarkMode();
+        const props = [
+          "--accent", "--accent-2", "--accent-hover", "--accent-soft", "--accent-fg", "--bg-glow-1",
+          "--petrol", "--petrol-2", "--petrol-soft", "--petrol-fg", "--bg-glow-2",
+          "--ok", "--ok-soft", "--ok-fg",
+          "--bg", "--surface", "--surface-2", "--surface-3", "--inner-hi",
+          "--text", "--text-2", "--text-3", "--border", "--border-strong", "--grid-line"
+        ];
+        for (const p of props) el.style.removeProperty(p);
+
+        const acc = getCustomGlobalColor("accent", dark);
+        if (acc) {
+          el.style.setProperty("--accent", acc);
+          el.style.setProperty("--accent-2", mixHex(acc, "#FFFFFF", dark ? 0.20 : 0.16));
+          el.style.setProperty("--accent-hover", mixHex(acc, "#000000", 0.14));
+          el.style.setProperty("--accent-soft", hexRgba(acc, dark ? 0.16 : 0.11));
+          el.style.setProperty("--accent-fg", contrastTextFor(acc));
+          el.style.setProperty("--bg-glow-1", hexRgba(acc, dark ? 0.09 : 0.065));
+        }
+
+        const pet = getCustomGlobalColor("petrol", dark);
+        if (pet) {
+          el.style.setProperty("--petrol", pet);
+          el.style.setProperty("--petrol-2", mixHex(pet, "#FFFFFF", dark ? 0.18 : 0.14));
+          el.style.setProperty("--petrol-soft", hexRgba(pet, dark ? 0.16 : 0.11));
+          el.style.setProperty("--petrol-fg", contrastTextFor(pet));
+          el.style.setProperty("--bg-glow-2", hexRgba(pet, dark ? 0.085 : 0.06));
+        }
+
+        const ok = getCustomGlobalColor("ok", dark);
+        if (ok) {
+          el.style.setProperty("--ok", ok);
+          el.style.setProperty("--ok-soft", hexRgba(ok, dark ? 0.16 : 0.11));
+          el.style.setProperty("--ok-fg", contrastTextFor(ok));
+        }
+
+        const bg = getCustomGlobalColor("bg", dark);
+        if (bg) el.style.setProperty("--bg", bg);
+
+        const surf = getCustomGlobalColor("surface", dark);
+        if (surf) {
+          const isLightSurf = relLuminance(surf) > 0.36;
+          el.style.setProperty("--surface", surf);
+          el.style.setProperty("--surface-2", mixHex(surf, isLightSurf ? "#0F172A" : "#FFFFFF", isLightSurf ? 0.045 : 0.065));
+          el.style.setProperty("--surface-3", mixHex(surf, isLightSurf ? "#0F172A" : "#FFFFFF", isLightSurf ? 0.095 : 0.13));
+          el.style.setProperty("--inner-hi", isLightSurf ? "inset 0 1px 0 rgba(255, 255, 255, 0.85)" : "inset 0 1px 0 rgba(255, 255, 255, 0.045)");
+          if (isLightSurf === dark) {
+            el.style.setProperty("--text", isLightSurf ? "#0F172A" : "#F1F5F9");
+            el.style.setProperty("--text-2", isLightSurf ? "#475569" : "#9FB0C4");
+            el.style.setProperty("--text-3", isLightSurf ? "#64748B" : "#7A8CA2");
+            el.style.setProperty("--border", isLightSurf ? "rgba(15, 23, 42, 0.09)" : "rgba(241, 245, 249, 0.10)");
+            el.style.setProperty("--border-strong", isLightSurf ? "rgba(15, 23, 42, 0.18)" : "rgba(241, 245, 249, 0.18)");
+            el.style.setProperty("--grid-line", isLightSurf ? "rgba(15, 23, 42, 0.08)" : "rgba(241, 245, 249, 0.09)");
+          }
+        }
+      }
+
       function isDarkMode() { return state && state.theme === "dark"; }
       function sHex(id) {
+        const custom = state && state.settings && state.settings.customColors && state.settings.customColors.subjects && state.settings.customColors.subjects[id];
+        if (isValidHex(custom)) return custom.trim().toUpperCase();
         const m = SUBJECT_META[id] || SUBJECT_META.termo;
         return isDarkMode() ? m.darkHex : m.hex;
       }
@@ -1142,7 +1304,9 @@
             soundEnabled: true,
             vibrateEnabled: true,
             libraryMode: false,
-            defaultMentalLoad: "media"
+            defaultMentalLoad: "media",
+            subjectSheets: defaultSubjectSheets(),
+            customColors: defaultCustomColors()
           },
           garden: { lastWateredDate: null, totalWaterings: 0, pendingWater: false },
           eveChecklist: {},
@@ -1174,6 +1338,23 @@
         merged.settings.soundEnabled = merged.settings.soundEnabled !== false;
         merged.settings.vibrateEnabled = merged.settings.vibrateEnabled !== false;
         merged.settings.libraryMode = Boolean(merged.settings.libraryMode);
+        const incSheetsCfg = (parsed.settings && parsed.settings.subjectSheets && typeof parsed.settings.subjectSheets === "object") ? parsed.settings.subjectSheets : {};
+        merged.settings.subjectSheets = defaultSubjectSheets();
+        for (const id of SUBJECT_ORDER) {
+          const v = incSheetsCfg[id];
+          if (typeof v === "number" && Number.isFinite(v)) merged.settings.subjectSheets[id] = Math.max(0, Math.min(99, Math.round(v)));
+        }
+        const incColors = (parsed.settings && parsed.settings.customColors && typeof parsed.settings.customColors === "object") ? parsed.settings.customColors : {};
+        merged.settings.customColors = defaultCustomColors();
+        for (const k of ["accent", "petrol", "ok", "bgLight", "bgDark", "surfaceLight", "surfaceDark"]) {
+          merged.settings.customColors[k] = normalizeHex(incColors[k]);
+        }
+        if (incColors.subjects && typeof incColors.subjects === "object") {
+          for (const id of SUBJECT_ORDER) {
+            const c = normalizeHex(incColors.subjects[id]);
+            if (c) merged.settings.customColors.subjects[id] = c;
+          }
+        }
 
         merged.garden = Object.assign({}, def.garden, parsed.garden || {});
         merged.eveChecklist = (parsed.eveChecklist && typeof parsed.eveChecklist === "object") ? Object.assign({}, parsed.eveChecklist) : {};
@@ -1212,9 +1393,13 @@
         for (const id of SUBJECT_ORDER) {
           const baseSub = def.subjects[id];
           const incSub = (parsed.subjects && parsed.subjects[id]) || {};
-          const targetLen = SUBJECT_META[id].sheets;
-          const incSheets = Array.isArray(incSub.sheets) ? incSub.sheets.slice(0, targetLen) : baseSub.sheets.slice();
-          while (incSheets.length < targetLen) incSheets.push({ num: incSheets.length + 1, status: "pending", note: "" });
+          const targetLen = merged.settings.subjectSheets[id];
+          const rawSheets = Array.isArray(incSub.sheets) ? incSub.sheets : baseSub.sheets;
+          const incSheets = [];
+          for (let i = 1; i <= targetLen; i++) {
+            const prev = rawSheets.find(x => x && x.num === i) || rawSheets[i - 1];
+            incSheets.push({ num: i, status: prev && prev.status ? prev.status : "pending", note: prev && prev.note ? prev.note : "" });
+          }
           const readings = Array.isArray(incSub.readings) ? incSub.readings : baseSub.readings;
           merged.subjects[id] = Object.assign({}, baseSub, incSub, { sheets: incSheets, readings });
         }
@@ -1499,7 +1684,8 @@
           const left = Math.max(0, ((timeToMin(s.startTime) - startMin) / span) * 100);
           const width = Math.min(100 - left, (r.minutes / span) * 100);
           const meta = SUBJECT_META[s.subjectId] || SUBJECT_META.termo;
-          segs.push(`<div class="tl-seg" data-edit-session="${s.id}" style="left:${left}%;width:${Math.max(width, 2.5)}%;background:${sHex(s.subjectId)};" title="${esc(meta.short)} ${s.startTime}-${s.endTime} (${esc(s.activity)})">${width > 9 ? esc(meta.short) : ""}</div>`);
+          const segBg = sHex(s.subjectId);
+          segs.push(`<div class="tl-seg" data-edit-session="${s.id}" style="left:${left}%;width:${Math.max(width, 2.5)}%;background:${segBg};color:${contrastTextFor(segBg)};" title="${esc(meta.short)} ${s.startTime}-${s.endTime} (${esc(s.activity)})">${width > 9 ? esc(meta.short) : ""}</div>`);
         }
         for (const a of getDayActivities(iso)) {
           const r = calcRange(a.startTime, a.endTime);
@@ -1507,7 +1693,8 @@
           const left = Math.max(0, ((timeToMin(a.startTime) - startMin) / span) * 100);
           const width = Math.min(100 - left, (r.minutes / span) * 100);
           const cat = LIFE_CATEGORIES.find(c => c.id === a.category) || LIFE_CATEGORIES[5];
-          segs.push(`<div class="tl-seg" data-edit-activity="${a.id}" style="left:${left}%;width:${Math.max(width, 2.5)}%;background:${cHex(cat)};" title="${esc(cat.label)} ${a.startTime}-${a.endTime}">${width > 9 ? esc(cat.label) : ""}</div>`);
+          const actBg = cHex(cat);
+          segs.push(`<div class="tl-seg" data-edit-activity="${a.id}" style="left:${left}%;width:${Math.max(width, 2.5)}%;background:${actBg};color:${contrastTextFor(actBg)};" title="${esc(cat.label)} ${a.startTime}-${a.endTime}">${width > 9 ? esc(cat.label) : ""}</div>`);
         }
         return `
           <div class="timeline-wrap">
@@ -1588,8 +1775,9 @@
           const isNext = nextExam && nextExam.id === x.id;
           const isPast = x.days < 0;
           const col = sHex(x.id);
+          const totalSheets = getSheetCount(x.id);
           const sheetsDone = state.subjects[x.id].sheets.filter(s => s.status === "done").length;
-          const sheetsPct = Math.round((sheetsDone / x.meta.sheets) * 100);
+          const sheetsPct = totalSheets > 0 ? Math.round((sheetsDone / totalSheets) * 100) : 0;
           const dLabel = isPast ? `<span class="tiny" style="font-weight:700;">Listo</span>` : (x.days === 0 ? "HOY" : (x.days === 1 ? "1 d" : `${x.days} d`));
           return `
             <button type="button" class="cd-chip ${isNext ? "next" : ""} ${isPast ? "done" : ""}" style="--cd-col:${col};" data-peek-exam="${x.id}">
@@ -1599,7 +1787,7 @@
               </div>
               <div class="cd-mid">
                 <span class="cd-days tabnum" style="color:${x.days === 0 ? "var(--accent)" : (x.days === 1 ? "var(--warn)" : "var(--text)")};">${dLabel}</span>
-                <span class="tiny subtle tabnum">${sheetsDone}/${x.meta.sheets}</span>
+                <span class="tiny subtle tabnum">${sheetsDone}/${totalSheets}</span>
               </div>
               <div class="cd-mini-bar"><div class="cd-mini-fill" style="width:${sheetsPct}%;background:${col};"></div></div>
             </button>
@@ -1753,18 +1941,18 @@
           const dots = [];
           const tipParts = [formatShortDate(d)];
           if (isExam) {
-            dots.push(`<span class="date-dot" style="background:${isAct ? "#fff" : "var(--petrol)"};"></span>`);
+            dots.push(`<span class="date-dot" style="background:${isAct ? "var(--accent-fg)" : "var(--petrol)"};"></span>`);
             tipParts.push("Examen");
           }
           if (hasStudy) {
-            dots.push(`<span class="date-dot" style="background:${isAct ? "#fff" : "var(--accent)"};"></span>`);
+            dots.push(`<span class="date-dot" style="background:${isAct ? "var(--accent-fg)" : "var(--accent)"};"></span>`);
             tipParts.push("Estudio");
           }
           if (hasGym) {
-            dots.push(`<span class="date-dot" style="background:${isAct ? "rgba(255,255,255,0.92)" : "var(--ok)"};"></span>`);
+            dots.push(`<span class="date-dot" style="background:${isAct ? "color-mix(in srgb, var(--accent-fg) 92%, transparent)" : "var(--ok)"};"></span>`);
             tipParts.push("Gym");
           } else if (hasLife) {
-            dots.push(`<span class="date-dot" style="background:${isAct ? "rgba(255,255,255,0.75)" : "var(--text-3)"};"></span>`);
+            dots.push(`<span class="date-dot" style="background:${isAct ? "color-mix(in srgb, var(--accent-fg) 75%, transparent)" : "var(--text-3)"};"></span>`);
             tipParts.push("Vida");
           }
           return `<button type="button" class="date-chip ${isAct ? "active" : ""} ${isOff ? "off-day" : ""} ${isToday ? "is-today" : ""}" data-iso="${d}" title="${esc(tipParts.join(" · "))}">
@@ -2217,8 +2405,9 @@
           const meta = SUBJECT_META[id];
           const col = sHex(id);
           const sub = state.subjects[id];
+          const totalSheets = getSheetCount(id);
           const doneSheets = sub.sheets.filter(s => s.status === "done").length;
-          const pct = Math.round((doneSheets / meta.sheets) * 100);
+          const pct = totalSheets > 0 ? Math.round((doneSheets / totalSheets) * 100) : 0;
           const daysLeft = diffDays(refISO, meta.exam);
           const prioCount = Math.max(1, Math.min(5, Math.round(meta.priority / 2)));
 
@@ -2252,14 +2441,14 @@
                     <div class="sec-title" style="font-size:15px;">${meta.name}</div>
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;">
                       <span class="pill" style="background:${col}1A;color:${col};padding:2px 8px;font-size:10.5px;">${formatTinyDate(meta.exam)} · ${daysLeft < 0 ? "Hecho" : daysLeft === 0 ? "Hoy" : daysLeft + " d"}</span>
-                      <span class="tiny subtle tabnum">${doneSheets}/${meta.sheets} hojas</span>
+                      <span class="tiny subtle tabnum">${doneSheets}/${totalSheets} hojas</span>
                       <span class="prio-dots" title="Prioridad">${[1,2,3,4,5].map(i => `<span class="prio-dot ${i <= prioCount ? "on" : ""}"></span>`).join("")}</span>
                     </div>
                   </div>
                 </div>
                 <button type="button" class="btn btn-sm ${sub.formulaDone ? "btn-ok" : ""}" data-formula="${id}">${sub.formulaDone ? `${ICONS.check} Formulario` : "Formulario"}</button>
               </div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${sheetsHtml}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${sheetsHtml || '<span class="tiny subtle">Sin hojas configuradas</span>'}</div>
               <input class="input" data-stuck="${id}" value="${esc(sub.stuckTopics || "")}" placeholder="Dudas o puntos atascados…" style="margin-bottom:6px;">
               ${readingsHtml}
               <button type="button" class="btn btn-sm" data-add-read="${id}" style="margin-top:7px;">${ICONS.plus} Añadir lectura</button>
@@ -2428,13 +2617,14 @@
           const col = sHex(id);
           const relPct = mins > 0 ? Math.max(4, Math.round((mins / maxSubjMin) * 100)) : 0;
           const sharePct = totalStudyMin ? Math.round((mins / totalStudyMin) * 100) : 0;
+          const totalSheets = getSheetCount(id);
           const sheetsDone = state.subjects[id].sheets.filter(s => s.status === "done").length;
           return `
             <div style="margin-bottom:12px;cursor:pointer;" data-tip="${esc(`${meta.name}: ${formatDuration(mins)} (${sharePct}%)`)}">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
                 <span class="small" style="font-weight:650;display:inline-flex;align-items:center;gap:7px;">
                   <span style="width:9px;height:9px;border-radius:3px;background:${col};"></span>${meta.name}
-                  <span class="tiny subtle tabnum">${sheetsDone}/${meta.sheets} hojas</span>
+                  <span class="tiny subtle tabnum">${sheetsDone}/${totalSheets} hojas</span>
                 </span>
                 <span class="tiny tabnum"><strong>${formatDuration(mins)}</strong> <span class="subtle">${sharePct}%</span></span>
               </div>
@@ -2445,13 +2635,16 @@
 
         // Chart 3: Constancia (heatmap)
         const weekDayHdr = ["L", "M", "X", "J", "V", "S", "D"].map(x => `<div class="tiny subtle" style="text-align:center;font-weight:700;">${x}</div>`).join("");
+        const effAccentHex = getEffectiveGlobalColor("accent");
+        const effSurfaceHex = getEffectiveGlobalColor("surface");
+        const heatMidFg = contrastTextFor(mixHex(effSurfaceHex, effAccentHex, 0.60));
         const heatCells = dates.map(d => {
           const m = dailyMap[d] || 0;
           const isExam = isExamDay(d);
           let bg = "var(--surface-2)", fg = "var(--text-2)";
           if (m > 0 && m < 120) { bg = "color-mix(in srgb, var(--accent) 26%, var(--surface))"; fg = "var(--text)"; }
-          else if (m >= 120 && m < 240) { bg = "color-mix(in srgb, var(--accent) 60%, var(--surface))"; fg = "#fff"; }
-          else if (m >= 240) { bg = "var(--accent)"; fg = "#fff"; }
+          else if (m >= 120 && m < 240) { bg = "color-mix(in srgb, var(--accent) 60%, var(--surface))"; fg = heatMidFg; }
+          else if (m >= 240) { bg = "var(--accent)"; fg = "var(--accent-fg)"; }
           else if (isExam) { bg = "var(--petrol-soft)"; fg = "var(--petrol)"; }
           else if (OFF_FULL[d]) { bg = "transparent"; fg = "var(--text-3)"; }
           const tip = `${formatShortDate(d)} · ${m ? formatDuration(m) : (isExam ? "Examen" : (OFF_FULL[d] ? OFF_FULL[d] : "—"))}`;
@@ -2827,8 +3020,8 @@
           scope: "./",
           display: "standalone",
           orientation: "portrait",
-          background_color: "#F3F4F6",
-          theme_color: "#CC5C00",
+          background_color: getEffectiveGlobalColor("bg", false),
+          theme_color: getEffectiveGlobalColor("accent", false),
           icons: [
             { src: "./icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
             { src: "./icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
@@ -3062,6 +3255,72 @@ self.addEventListener("fetch", (event) => {
           </div>
 
           <div class="divider"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <div class="section-eyebrow">Colores</div>
+            <button type="button" class="btn btn-xs btn-ghost" id="btnResetColors">Restablecer</button>
+          </div>
+          <div id="globalColorsList">
+            ${GLOBAL_COLOR_ITEMS.map(item => {
+              const cur = getEffectiveGlobalColor(item.key);
+              const isCustom = Boolean(getCustomGlobalColor(item.key));
+              const desc = item.perTheme ? (isDarkMode() ? "Tema oscuro" : "Tema claro") : item.desc;
+              return `
+                <div class="setting-row" style="padding:8px 0;">
+                  <div style="min-width:0;">
+                    <div class="small" style="font-weight:600;">${item.label}</div>
+                    <div class="tiny muted">${desc}</div>
+                  </div>
+                  <div class="color-ctrl">
+                    <button type="button" class="btn btn-xs btn-ghost" data-reset-gcolor="${item.key}" title="Restablecer color" style="${isCustom ? "" : "visibility:hidden;"}" aria-label="Restablecer ${item.label}">${ICONS.close}</button>
+                    <input type="color" class="color-swatch-input" data-gcolor="${item.key}" value="${cur}" aria-label="${item.label}">
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div class="tiny muted" style="font-weight:650;margin:10px 0 2px;">Asignaturas</div>
+          <div id="subjColorsList">
+            ${SUBJECT_ORDER.map(id => {
+              const meta = SUBJECT_META[id];
+              const isCustom = Boolean(state.settings.customColors && state.settings.customColors.subjects && isValidHex(state.settings.customColors.subjects[id]));
+              return `
+                <div class="setting-row" style="padding:7px 0;">
+                  <div class="small" style="font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${meta.name}</div>
+                  <div class="color-ctrl">
+                    <button type="button" class="btn btn-xs btn-ghost" data-reset-scolor="${id}" title="Restablecer color" style="${isCustom ? "" : "visibility:hidden;"}" aria-label="Restablecer ${meta.name}">${ICONS.close}</button>
+                    <input type="color" class="color-swatch-input" data-scolor="${id}" value="${sHex(id)}" aria-label="Color de ${meta.name}">
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="divider"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <div class="section-eyebrow">Hojas por asignatura</div>
+            <button type="button" class="btn btn-xs btn-ghost" id="btnResetSheets">Restablecer</button>
+          </div>
+          <div id="subjSheetsList">
+            ${SUBJECT_ORDER.map(id => {
+              const meta = SUBJECT_META[id];
+              const cnt = getSheetCount(id);
+              return `
+                <div class="setting-row" style="padding:7px 0;">
+                  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                    <span class="subj-dot" data-subj-dot="${id}" style="background:${sHex(id)};"></span>
+                    <span class="small" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${meta.name}</span>
+                  </div>
+                  <div class="sheet-stepper">
+                    <button type="button" class="btn btn-xs" data-sheet-dec="${id}" aria-label="Restar hoja a ${meta.name}">−</button>
+                    <input type="number" min="0" max="99" step="1" class="input sheet-stepper-input tabnum" data-sheet-num="${id}" value="${cnt}" aria-label="Hojas de ${meta.name}">
+                    <button type="button" class="btn btn-xs" data-sheet-inc="${id}" aria-label="Sumar hoja a ${meta.name}">+</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="divider"></div>
           <div class="section-eyebrow" style="margin-bottom:7px;">Copia de seguridad</div>
           <div class="grid-2" style="margin-bottom:9px;">
             <button type="button" class="btn" id="expJson">Exportar .json</button>
@@ -3123,6 +3382,134 @@ self.addEventListener("fetch", (event) => {
             showToast("Caché actualizada", () => location.reload(), "Recargar");
           } catch (e) { showToast("No disponible en este contexto"); }
         };
+        const syncMetaTheme = () => {
+          const mt = document.getElementById("metaThemeColor");
+          if (mt) mt.setAttribute("content", isDarkMode() ? getEffectiveGlobalColor("surface", true) : getEffectiveGlobalColor("accent", false));
+        };
+
+        sheet.querySelectorAll("[data-gcolor]").forEach(inp => {
+          inp.oninput = () => {
+            const key = inp.dataset.gcolor;
+            const hex = normalizeHex(inp.value);
+            if (!hex) return;
+            if (!state.settings.customColors) state.settings.customColors = defaultCustomColors();
+            state.settings.customColors[getGlobalColorProp(key)] = hex;
+            applyCustomColors();
+            syncMetaTheme();
+            const rBtn = sheet.querySelector(`[data-reset-gcolor="${key}"]`);
+            if (rBtn) rBtn.style.visibility = "";
+            saveState();
+            renderActiveTab();
+          };
+        });
+        sheet.querySelectorAll("[data-reset-gcolor]").forEach(btn => {
+          btn.onclick = () => {
+            const key = btn.dataset.resetGcolor;
+            if (!state.settings.customColors) state.settings.customColors = defaultCustomColors();
+            state.settings.customColors[getGlobalColorProp(key)] = null;
+            applyCustomColors();
+            syncMetaTheme();
+            const inp = sheet.querySelector(`[data-gcolor="${key}"]`);
+            if (inp) inp.value = defaultGlobalColor(key);
+            btn.style.visibility = "hidden";
+            saveState();
+            renderActiveTab();
+          };
+        });
+
+        sheet.querySelectorAll("[data-scolor]").forEach(inp => {
+          inp.oninput = () => {
+            const id = inp.dataset.scolor;
+            const hex = normalizeHex(inp.value);
+            if (!hex) return;
+            if (!state.settings.customColors) state.settings.customColors = defaultCustomColors();
+            if (!state.settings.customColors.subjects) state.settings.customColors.subjects = {};
+            state.settings.customColors.subjects[id] = hex;
+            const dot = sheet.querySelector(`[data-subj-dot="${id}"]`);
+            if (dot) dot.style.background = hex;
+            const rBtn = sheet.querySelector(`[data-reset-scolor="${id}"]`);
+            if (rBtn) rBtn.style.visibility = "";
+            saveState();
+            renderActiveTab();
+          };
+        });
+        sheet.querySelectorAll("[data-reset-scolor]").forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.dataset.resetScolor;
+            if (state.settings.customColors && state.settings.customColors.subjects) {
+              delete state.settings.customColors.subjects[id];
+            }
+            const defHex = sHex(id);
+            const inp = sheet.querySelector(`[data-scolor="${id}"]`);
+            if (inp) inp.value = defHex;
+            const dot = sheet.querySelector(`[data-subj-dot="${id}"]`);
+            if (dot) dot.style.background = defHex;
+            btn.style.visibility = "hidden";
+            saveState();
+            renderActiveTab();
+          };
+        });
+
+        sheet.querySelector("#btnResetColors").onclick = () => {
+          state.settings.customColors = defaultCustomColors();
+          applyCustomColors();
+          syncMetaTheme();
+          sheet.querySelectorAll("[data-gcolor]").forEach(inp => {
+            const key = inp.dataset.gcolor;
+            inp.value = defaultGlobalColor(key);
+            const rBtn = sheet.querySelector(`[data-reset-gcolor="${key}"]`);
+            if (rBtn) rBtn.style.visibility = "hidden";
+          });
+          sheet.querySelectorAll("[data-scolor]").forEach(inp => {
+            const id = inp.dataset.scolor;
+            const defHex = sHex(id);
+            inp.value = defHex;
+            const dot = sheet.querySelector(`[data-subj-dot="${id}"]`);
+            if (dot) dot.style.background = defHex;
+            const rBtn = sheet.querySelector(`[data-reset-scolor="${id}"]`);
+            if (rBtn) rBtn.style.visibility = "hidden";
+          });
+          saveState();
+          renderActiveTab();
+          showToast("Colores restablecidos");
+        };
+
+        const applySheetCount = (id, rawVal) => {
+          const n = Math.max(0, Math.min(99, Math.floor(Number(rawVal) || 0)));
+          resizeSubjectSheets(id, n);
+          const inp = sheet.querySelector(`[data-sheet-num="${id}"]`);
+          if (inp && Number(inp.value) !== n) inp.value = String(n);
+          saveState();
+          renderActiveTab();
+        };
+        sheet.querySelectorAll("[data-sheet-dec]").forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.dataset.sheetDec;
+            applySheetCount(id, getSheetCount(id) - 1);
+          };
+        });
+        sheet.querySelectorAll("[data-sheet-inc]").forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.dataset.sheetInc;
+            applySheetCount(id, getSheetCount(id) + 1);
+          };
+        });
+        sheet.querySelectorAll("[data-sheet-num]").forEach(inp => {
+          inp.onchange = () => {
+            applySheetCount(inp.dataset.sheetNum, inp.value);
+          };
+        });
+        sheet.querySelector("#btnResetSheets").onclick = () => {
+          for (const id of SUBJECT_ORDER) {
+            resizeSubjectSheets(id, SUBJECT_META[id].sheets);
+            const inp = sheet.querySelector(`[data-sheet-num="${id}"]`);
+            if (inp) inp.value = String(SUBJECT_META[id].sheets);
+          }
+          saveState();
+          renderActiveTab();
+          showToast("Hojas restablecidas");
+        };
+
         sheet.querySelector("#toggleGuide").onclick = (e) => {
           showMaskGuide = !showMaskGuide;
           sheet.querySelector("#maskFrame").classList.toggle("mask-guide", showMaskGuide);
@@ -3208,8 +3595,9 @@ self.addEventListener("fetch", (event) => {
       function applyTheme() {
         const isDark = state.theme === "dark";
         document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+        applyCustomColors();
         const meta = document.getElementById("metaThemeColor");
-        if (meta) meta.setAttribute("content", isDark ? "#141A23" : "#CC5C00");
+        if (meta) meta.setAttribute("content", isDark ? getEffectiveGlobalColor("surface", true) : getEffectiveGlobalColor("accent", false));
         const icon = document.getElementById("themeIcon");
         if (icon) {
           icon.innerHTML = isDark
